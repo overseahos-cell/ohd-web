@@ -3138,8 +3138,8 @@
       applyFiltersAndRender();
     }
 
-    function syncFromDrawer() {
-      currentPage = 1;
+    function syncFromDrawer(resetPage = true) {
+      if (resetPage) currentPage = 1;
       filterState.keyword = (document.getElementById('keywordInput')?.value || '').trim().toLowerCase();
 
       ['zones', 'types', 'budgets', 'utilities', 'workspace', 'kitchen', 'laundry', 'balcony', 'living', 'building', 'coworking', 'ohd_network', 'rules'].forEach(g => {
@@ -3978,6 +3978,16 @@
     function renderOwnerSubmissions() {
       const box = document.getElementById('ownerSubmissionsList');
       if (!box) return;
+      if (box.dataset.ownerProposalEditBound !== '1') {
+        box.dataset.ownerProposalEditBound = '1';
+        box.addEventListener('click', event => {
+          const target = event.target instanceof Element
+            ? event.target.closest('[data-action="edit-owner-proposal"]')
+            : null;
+          if (!target || !box.contains(target)) return;
+          loadProposalForEditingByCode(target.dataset.proposalId);
+        });
+      }
       const list = loadProposals();
       if (!list.length) {
         box.innerHTML = '<div class="text-stone-500">Chưa có tin bất động sản nào mới gửi.</div>';
@@ -3986,15 +3996,16 @@
       box.innerHTML = list.map(p => `
         <div class="p-3 rounded-xl border border-stone-200 bg-sand-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span class="font-mono font-bold text-brand-800">${p.proposalId}</span>
-            <span class="ml-1.5 font-semibold text-stone-900">${p.title}</span>
-            <span class="text-stone-600">($${p.priceUsd}/tháng · ${p.areaSqm} m&sup2; · ${p.availabilityStatus})</span>
-            <div class="text-[11px] text-stone-500">Liên hệ: ${p.ownerName} (${p.ownerContact}${p.ownerEmail ? ` · ${p.ownerEmail}` : ''}) · ${p.createdAt}</div>
+            <span class="font-mono font-bold text-brand-800">${esc(p.proposalId)}</span>
+            <span class="ml-1.5 font-semibold text-stone-900">${esc(p.title)}</span>
+            <span class="text-stone-600">($${esc(p.priceUsd)}/tháng · ${esc(p.areaSqm)} m&sup2; · ${esc(p.availabilityStatus)})</span>
+            <div class="text-[11px] text-stone-500">Liên hệ: ${esc(p.ownerName)} (${esc(p.ownerContact)}${p.ownerEmail ? ` · ${esc(p.ownerEmail)}` : ''}) · ${esc(p.createdAt)}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onclick="loadProposalForEditingByCode('${p.proposalId}')"
+              data-action="edit-owner-proposal"
+              data-proposal-id="${esc(p.proposalId)}"
               class="px-3 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 font-semibold cursor-pointer"
             >
               Sửa Tin
@@ -4143,7 +4154,7 @@
       });
 
       document.getElementById('adminResetCodeStep').classList.remove('hidden');
-      fb.innerHTML = `Đã tạo mã xác minh 6 số gửi tới <strong>${target.email}</strong> (Mã demo hiển thị trực tiếp: <span class="font-mono text-brand-800">${code}</span>). Nhập mã và mật khẩu mới bên trên để hoàn tất.`;
+      fb.textContent = `Đã tạo mã xác minh 6 số gửi tới ${target.email} (Mã demo hiển thị trực tiếp: ${code}). Nhập mã và mật khẩu mới bên trên để hoàn tất.`;
       fb.classList.remove('hidden');
     }
 
@@ -4960,6 +4971,7 @@
 
       if (Number.isFinite(usd) && usd >= 50) u.priceUsd = usd;
       u.availabilityStatus = status;
+      u.verification = asSafeArray(u.verification);
       if (verif === 'morning_verified') {
         if (!u.verification.includes('morning_verified')) u.verification.push('morning_verified');
         u.verificationBadge = 'Morning Tour Verified (08:00–12:00)';
@@ -5598,7 +5610,7 @@
     }
 
     function openBookingModal(mode, unitId, title) {
-      syncFromDrawer();
+      syncFromDrawer(false);
       document.getElementById('bookingMode').value = mode;
       document.getElementById('bookingUnitId').value = unitId || '';
       document.getElementById('bookingFeedback').classList.add('hidden');
@@ -5664,11 +5676,15 @@
     document.getElementById('adminProposalReviewModal').addEventListener('click', function (e) {
       if (e.target === this) closeAdminProposalReviewModal();
     });
+    document.getElementById('adminUnitEditModal').addEventListener('click', function (e) {
+      if (e.target === this) closeAdminUnitEditModal();
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeBookingModal();
         closeUnitDetailModal();
         closeAdminProposalReviewModal();
+        closeAdminUnitEditModal();
       }
     });
 
