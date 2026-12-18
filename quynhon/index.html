@@ -958,7 +958,7 @@
                 OHD Quy Nhơn đã nhận được tin, cám ơn bạn đã lựa chọn chúng tôi!
               </h2>
               <p class="text-stone-700 leading-relaxed">
-                Chúng tôi đã ghi nhận thông tin và gửi một <strong>Email thông báo đến hòm mail <span id="confirmedOwnerEmailText" class="font-bold text-brand-900 underline"></span></strong> kèm đường link riêng để bạn có thể tự sửa nội dung tin bất cứ lúc nào nếu cần.
+                Chúng tôi đã ghi nhận thông tin. Để sửa tin sau này trên trình duyệt này, vui lòng sao chép và lưu lại Mã Tin hoặc đường link bên dưới. Gửi email tự động cần kết nối backend/email.
               </p>
             </div>
 
@@ -982,7 +982,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="font-bold text-stone-900 text-sm">Bạn có muốn sửa lại tin vừa gửi không?</div>
-                <p class="text-stone-600 mt-0.5">Nếu có, hãy bấm nút sửa ngay bên cạnh. Nếu không, hãy lưu lại <strong>Mã Tin</strong> này (hoặc mở đường link trong email) để chỉnh sửa bất cứ lúc nào về sau.</p>
+                <p class="text-stone-600 mt-0.5">Nếu có, hãy bấm nút sửa ngay bên cạnh. Nếu không, hãy sao chép và lưu lại <strong>Mã Tin</strong> hoặc đường link để mở lại và sửa tin trên trình duyệt này.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button
@@ -1004,7 +1004,7 @@
 
             <div class="pt-2.5 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-stone-600">
               <div class="truncate">
-                <span class="font-semibold text-stone-800">Đường link sửa tin đã gửi kèm Email: </span>
+                <span class="font-semibold text-stone-800">Đường link sửa tin tạm thời (lưu trên trình duyệt này — cần kết nối backend/email để gửi tự động): </span>
                 <a id="ownerDirectEditLink" href="#edit" onclick="event.preventDefault(); editJustSubmittedProposal();" class="font-mono text-brand-800 underline"></a>
               </div>
               <button
@@ -1020,7 +1020,7 @@
         </div>
 
         <!-- A. Standardized Owner Property Intake Form (No Login, Exact 6 Groups & 1–22 Layout Matching Tenant Search) -->
-        <form id="ownerSubmissionForm" onsubmit="submitOwnerProposal(event)" class="bg-sand-50/80 rounded-2xl border border-stone-200 p-4 sm:p-6 space-y-5 text-xs">
+        <form id="ownerSubmissionForm" onsubmit="submitOwnerProposal(event)" oninput="updateOwnerSummary()" onchange="updateOwnerSummary()" class="bg-sand-50/80 rounded-2xl border border-stone-200 p-4 sm:p-6 space-y-5 text-xs">
           <input type="hidden" id="editingProposalId" value="" />
 
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
@@ -1049,7 +1049,8 @@
               </div>
               <div>
                 <label for="ownerTargetUnitId" class="block font-semibold text-stone-700 mb-1">Mã Căn Cũ (Nếu Cập Nhật)</label>
-                <select id="ownerTargetUnitId" onchange="prefillOwnerFromUnit()" class="w-full rounded-xl border border-stone-300 bg-sand-50 px-3 py-2 text-stone-900"></select>
+                <input type="text" id="ownerTargetUnitId" list="ownerTargetUnitOptions" oninput="onOwnerTargetUnitInput()" placeholder="Nhập mã hoặc tên căn để tìm..." disabled class="w-full rounded-xl border border-stone-300 bg-sand-50 px-3 py-2 text-stone-900" />
+                <datalist id="ownerTargetUnitOptions"></datalist>
               </div>
               <div>
                 <label for="ownerName" class="block font-semibold text-stone-700 mb-1">Tên Chủ Nhà / Quản Lý *</label>
@@ -1077,9 +1078,10 @@
               placeholder="https://drive.google.com/drive/folders/... (Tối đa 20 ảnh, ưu tiên ảnh rõ sáng, đủ phòng/bếp/ban công/góc làm việc)"
               class="w-full rounded-xl border border-stone-300 bg-sand-50 px-3 py-2 font-mono text-stone-900"
             />
-            <p class="text-[11px] text-stone-500 mt-1">
-              Quy chuẩn OHD: Tối đa <strong>20 ảnh</strong> (nén/giữ dung lượng gọn để mở nhanh trên di động). Ảnh gốc của chủ nhà chỉ dùng nội bộ; OHD sẽ làm sạch dấu hiệu lộ vị trí (số nhà, biển hiệu, SĐT, mã QR) trước khi hiển thị công khai.
-            </p>
+            <ul class="text-[11px] text-stone-500 mt-1 list-disc pl-5 space-y-1">
+              <li><strong>Cách gửi ảnh:</strong> Vui lòng dán đường link thư mục ảnh từ Google Drive, Google Photos, OneDrive (nhớ bật chế độ chia sẻ: <em>"Bất kỳ ai có đường liên kết đều xem được"</em>), hoặc gửi trực tiếp qua Zalo / WhatsApp / Viber cho đội ngũ OHD để chúng tôi biên tập và đăng giúp — <strong>tối đa 20 ảnh</strong>.</li>
+              <li><strong>Quy chuẩn OHD:</strong> Nén/giữ dung lượng gọn để mở nhanh trên di động. Ảnh gốc của chủ nhà chỉ dùng nội bộ; OHD sẽ làm sạch dấu hiệu lộ vị trí (số nhà, biển hiệu, SĐT, mã QR) trước khi hiển thị công khai.</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -1402,35 +1404,29 @@
             <textarea id="ownerNote" rows="2" placeholder="VD: Địa chỉ số..., điện 4.000đ/kWh, nước 100k/tháng, tủ lạnh lớn 240L, hỗ trợ đăng ký tạm trú..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900"></textarea>
           </div>
 
-          <!-- AI Draft Preview Box -->
-          <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-brand-900">AI Đề Xuất Câu Từ Chuẩn OHD (n8n / Qwen 3.5)</div>
-              <div id="aiEngineStatusText" class="text-[11px] text-brand-800">Tóm tắt tiếng Việt cho chủ nhà xem lại + biên tập tiếng Anh chuẩn OHD gửi Admin duyệt.</div>
-            </div>
-            <button type="button" id="btnRunOwnerAiDraft" onclick="generateOwnerAiSuggestion()" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold cursor-pointer shrink-0">
-              AI Suggest Copy
-            </button>
-          </div>
-
-          <div id="ownerAiPreviewPanel" class="hidden p-3.5 rounded-xl bg-white border border-brand-200 space-y-2">
+          <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 space-y-3">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <div class="text-[11px] font-bold uppercase text-brand-800">Bản Tóm Tắt Tiếng Việt (Chủ Nhà Kiểm Tra)</div>
-                <div id="aiSuggestedViSummary" class="text-stone-800 mt-1"></div>
+                <div class="text-[11px] font-bold uppercase text-brand-800">BẢN TÓM TẮT TIẾNG VIỆT (CHỦ NHÀ KIỂM TRA)</div>
+                <div id="ownerSummaryViText" class="text-stone-800 mt-1"></div>
               </div>
               <div>
-                <div class="text-[11px] font-bold uppercase text-brand-800">Bản Tiếng Anh Đề Xuất Gửi Admin</div>
-                <div id="aiSuggestedEnTitle" class="font-semibold text-stone-900 mt-1"></div>
-                <div id="aiSuggestedEnNote" class="text-stone-700 mt-0.5"></div>
+                <div class="text-[11px] font-bold uppercase text-brand-800">BẢN TIẾNG ANH ĐỀ XUẤT GỬI ADMIN</div>
+                <div id="ownerSummaryEnTitle" class="font-semibold text-stone-900 mt-1"></div>
+                <div id="ownerSummaryEnDescription" class="text-stone-700 mt-0.5"></div>
               </div>
             </div>
-            <div id="aiMissingWarnings" class="hidden text-[11px] font-semibold text-amber-800"></div>
+            <p class="text-[11px] text-stone-600">Lưu ý: Nội dung trên chỉ là bản tóm tắt ghép thô tự động từ các thông số chính bạn đã nhập, không phải bài quảng cáo do AI viết. Nếu muốn có bài quảng cáo hấp dẫn hơn, bạn có thể sao chép nội dung này để nhờ công cụ AI của riêng bạn viết lại, hoặc tự biên tập thêm rồi dán vào ô nội dung bên dưới để OHD khảo sát và xác nhận.</p>
             <div class="flex justify-end">
-              <button type="button" onclick="applyAiSuggestionToForm()" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-semibold cursor-pointer">
-                Áp Dụng Câu Từ Này Vào Form
+              <button type="button" onclick="copyOwnerSummaryToDraft()" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold cursor-pointer">
+                Chép Bản Tóm Tắt Vào Ô Nội Dung Đề Xuất
               </button>
             </div>
+          </div>
+
+          <div>
+            <label for="ownerSuggestedListingContent" class="block font-semibold text-stone-700 mb-1">Nội Dung Bài Đăng Đề Xuất (Tùy chọn — Chủ nhà tự viết hoặc dán bản đã nhờ AI biên tập)</label>
+            <textarea id="ownerSuggestedListingContent" rows="5" placeholder="Có thể chép bản tóm tắt ở trên vào đây, rồi tự biên tập hoặc dán nội dung đã chuẩn bị." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900"></textarea>
           </div>
 
           <div id="ownerSubmitFeedback" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold text-emerald-800"></div>
@@ -1722,7 +1718,7 @@
               <div class="font-bold uppercase tracking-wider text-brand-900">Google Sheets CRM / n8n Webhook &amp; Advisor Email</div>
               <span id="crmSyncStatusBadge" class="text-[11px] font-semibold text-brand-800">Local cache active (paste Webhook URL to sync directly to Google Sheets CRM)</span>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label for="crmWebhookUrlInput" class="block font-semibold text-stone-700 mb-1">Google Sheets CRM / n8n Webhook URL (POST)</label>
                 <input
@@ -1730,16 +1726,6 @@
                   id="crmWebhookUrlInput"
                   onchange="saveN8nConfig()"
                   placeholder="https://n8n.../webhook/ohd-crm-sync"
-                  class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-stone-900"
-                />
-              </div>
-              <div>
-                <label for="n8nWebhookUrlInput" class="block font-semibold text-stone-700 mb-1">n8n AI Draft Webhook (Qwen 3.5)</label>
-                <input
-                  type="url"
-                  id="n8nWebhookUrlInput"
-                  onchange="saveN8nConfig()"
-                  placeholder="http://localhost:5678/webhook/ohd-ai-draft"
                   class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-stone-900"
                 />
               </div>
@@ -1896,6 +1882,10 @@
   <!-- Admin Review & Edit 22-Field Owner Submission Modal -->
   <div id="adminProposalReviewModal" class="hidden fixed inset-0 z-50 bg-stone-900/65 overflow-y-auto overscroll-contain p-3 sm:p-6" style="-webkit-overflow-scrolling: touch;" role="dialog" aria-modal="true">
     <div id="adminProposalReviewContent" class="bg-white rounded-2xl border border-stone-200 max-w-4xl w-full mx-auto my-4 sm:my-8 shadow-xl overflow-hidden"></div>
+  </div>
+
+  <div id="adminUnitEditModal" class="hidden fixed inset-0 z-50 bg-stone-900/65 overflow-y-auto overscroll-contain p-3 sm:p-6" style="-webkit-overflow-scrolling: touch;" role="dialog" aria-modal="true" aria-labelledby="adminUnitEditHeading">
+    <div id="adminUnitEditContent" class="bg-white rounded-2xl border border-stone-200 max-w-3xl w-full mx-auto my-4 sm:my-8 shadow-xl overflow-hidden"></div>
   </div>
 
   <script>
@@ -2131,11 +2121,29 @@
             case 'save-unit-photo':
               triggerOnce(() => { if (typeof adminSaveUnitPhotoConfig === 'function') adminSaveUnitPhotoConfig(target.dataset.unitId); });
               break;
+            case 'edit-unit-details':
+              if (typeof openAdminUnitEditModal === 'function') openAdminUnitEditModal(target.dataset.unitId);
+              break;
+            case 'hide-unit-pending-review':
+              triggerOnce(() => { if (typeof adminSetUnitPendingReview === 'function') adminSetUnitPendingReview(target.dataset.unitId); });
+              break;
+            case 'republish-unit-approved':
+              triggerOnce(() => { if (typeof adminRepublishUnit === 'function') adminRepublishUnit(target.dataset.unitId); });
+              break;
+            case 'save-admin-unit-details':
+              triggerOnce(() => { if (typeof adminSaveUnitDetails === 'function') adminSaveUnitDetails(target.dataset.unitId); });
+              break;
+            case 'close-admin-unit-edit':
+              if (typeof closeAdminUnitEditModal === 'function') closeAdminUnitEditModal();
+              break;
             case 'switch-admin-tab':
               setAdminTab(target.dataset.tab);
               break;
             case 'save-admin-board-reply':
               if (typeof adminSaveBoardReply === 'function') adminSaveBoardReply(target.dataset.qaId);
+              break;
+            case 'delete-admin-board-note':
+              triggerOnce(() => { if (typeof adminDeleteBoardNote === 'function') adminDeleteBoardNote(target.dataset.qaId); });
               break;
             case 'remove-co-admin':
               if (typeof removeCoAdminAccount === 'function') removeCoAdminAccount(target.dataset.username);
@@ -2726,7 +2734,6 @@
 
     let fxRateVnd = Number(localStorage.getItem(FX_STORAGE_KEY)) || 25400;
     let currentAdminUser = localStorage.getItem(ADMIN_AUTH_KEY) || '';
-    let lastGeneratedAiDraft = null;
     let lastSubmittedProposalCode = null;
     let activeMapZone = 'overview';
     let pendingResetState = null;
@@ -2752,22 +2759,28 @@
       try {
         const raw = localStorage.getItem(N8N_CONFIG_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
+        if (parsed && Object.prototype.hasOwnProperty.call(parsed, 'webhookUrl')) {
+          delete parsed.webhookUrl;
+          try {
+            localStorage.setItem(N8N_CONFIG_KEY, JSON.stringify(parsed));
+          } catch (err) {
+            console.warn('Unable to remove the retired AI webhook setting from local storage.', err);
+          }
+        }
         return {
           crmWebhookUrl: parsed.crmWebhookUrl || '',
-          webhookUrl: parsed.webhookUrl || '',
           advisorEmail: parsed.advisorEmail || 'ohd.quynhon@gmail.com'
         };
       } catch (e) {
-        return { crmWebhookUrl: '', webhookUrl: '', advisorEmail: 'ohd.quynhon@gmail.com' };
+        return { crmWebhookUrl: '', advisorEmail: 'ohd.quynhon@gmail.com' };
       }
     }
 
     function saveN8nConfig() {
       const crmWebhookUrl = document.getElementById('crmWebhookUrlInput')?.value.trim() || '';
-      const webhookUrl = document.getElementById('n8nWebhookUrlInput')?.value.trim() || '';
       const advisorEmail = document.getElementById('advisorEmailInput')?.value.trim() || 'ohd.quynhon@gmail.com';
       try {
-        localStorage.setItem(N8N_CONFIG_KEY, JSON.stringify({ crmWebhookUrl, webhookUrl, advisorEmail }));
+        localStorage.setItem(N8N_CONFIG_KEY, JSON.stringify({ crmWebhookUrl, advisorEmail }));
       } catch (e) {}
 
       const accounts = loadAdminAccounts();
@@ -2819,7 +2832,7 @@
         : 'px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer bg-amber-600 hover:bg-amber-700 text-white';
 
       if (target === 'owner') {
-        populateOwnerUnitSelect();
+        populateOwnerUnitDatalist();
         onOwnerActionChange();
         updateOwnerFxPreview();
         renderFieldNotesBoard();
@@ -2954,14 +2967,19 @@
         const raw = localStorage.getItem(FIELD_BOARD_KEY);
         if (!raw) return DEFAULT_FIELD_BOARD_NOTES.map(n => ({ ...n }));
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_FIELD_BOARD_NOTES.map(n => ({ ...n }));
+        return Array.isArray(parsed) ? parsed : DEFAULT_FIELD_BOARD_NOTES.map(n => ({ ...n }));
       } catch (e) {
         return DEFAULT_FIELD_BOARD_NOTES.map(n => ({ ...n }));
       }
     }
 
     function saveFieldBoard(list) {
-      try { localStorage.setItem(FIELD_BOARD_KEY, JSON.stringify(list)); } catch (e) {}
+      try {
+        localStorage.setItem(FIELD_BOARD_KEY, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     let RESIDENCES = loadResidences();
@@ -3422,7 +3440,7 @@
         }
       }
 
-      const filtered = RESIDENCES.filter(matchesFilters);
+      const filtered = RESIDENCES.filter(unit => unit.publicReviewPending !== true && matchesFilters(unit));
       const grid = document.getElementById('listingsGrid');
       const emptyBox = document.getElementById('emptyStateBox');
       const countText = document.getElementById('resultsCountText');
@@ -3509,6 +3527,8 @@
                   <span class="px-2.5 py-1 rounded-lg bg-sand-100 text-stone-700 text-xs font-medium">${esc(unit.nextAvailableNote || 'Available now')}</span>
                 </div>
 
+                ${unit.description ? `<p class="mt-3 text-xs text-stone-700">${esc(unit.description)}</p>` : ''}
+
                 <dl class="mt-4 pt-4 border-t border-stone-100 space-y-1.5 text-xs">
                   <div>
                     <span class="font-bold text-stone-800">Workspace &amp; Wi-Fi:</span>
@@ -3572,22 +3592,63 @@
     /* =======================================================================
        NO-LOGIN OWNER INTAKE (ALL 22 FIELDS) + MÃ TIN + EMAIL LINK + EDIT
        ======================================================================= */
-    function populateOwnerUnitSelect() {
-      const sel = document.getElementById('ownerTargetUnitId');
-      if (!sel) return;
-      sel.innerHTML = RESIDENCES.map(u => `<option value="${u.id}">${u.id} — ${u.title}</option>`).join('');
+    function populateOwnerUnitDatalist() {
+      const input = document.getElementById('ownerTargetUnitId');
+      const datalist = document.getElementById('ownerTargetUnitOptions');
+      if (!input || !datalist) return;
+
+      filterOwnerUnitDatalist('');
+      input.defaultValue = RESIDENCES.length ? `${RESIDENCES[0].id} — ${RESIDENCES[0].title}` : '';
+      input.value = input.defaultValue;
+    }
+
+    function filterOwnerUnitDatalist(query) {
+      const datalist = document.getElementById('ownerTargetUnitOptions');
+      if (!datalist) return;
+
+      const normalizedQuery = query.trim().toLowerCase();
+      const matches = RESIDENCES.filter(unit => {
+        const searchableText = `${unit.id} ${unit.title} ${unit.zoneLabel || ''} ${unit.zone || ''}`.toLowerCase();
+        return searchableText.includes(normalizedQuery);
+      });
+
+      datalist.innerHTML = matches.map(unit => {
+        const value = normalizedQuery ? `${query.trim()} — ${unit.id} — ${unit.title}` : `${unit.id} — ${unit.title}`;
+        return `<option value="${esc(value)}"></option>`;
+      }).join('');
+    }
+
+    function getOwnerTargetUnitId() {
+      const value = (document.getElementById('ownerTargetUnitId')?.value || '').trim();
+      const match = value.match(/\b(QN-[A-Z0-9]+-\d+)\b/i);
+      const id = match ? match[1] : value;
+      const unit = RESIDENCES.find(item => item.id.toUpperCase() === id.toUpperCase());
+      return unit ? unit.id : '';
+    }
+
+    function onOwnerTargetUnitInput() {
+      const input = document.getElementById('ownerTargetUnitId');
+      if (!getOwnerTargetUnitId()) filterOwnerUnitDatalist(input.value);
+      prefillOwnerFromUnit();
     }
 
     function onOwnerActionChange() {
       const action = document.getElementById('ownerActionType').value;
-      const sel = document.getElementById('ownerTargetUnitId');
-      sel.disabled = action !== 'update_unit';
-      if (action === 'update_unit') prefillOwnerFromUnit();
+      const input = document.getElementById('ownerTargetUnitId');
+      input.disabled = action !== 'update_unit';
+      input.required = action === 'update_unit';
+      if (action === 'update_unit') {
+        prefillOwnerFromUnit();
+      } else {
+        input.setCustomValidity('');
+      }
     }
 
     function prefillOwnerFromUnit() {
-      const id = document.getElementById('ownerTargetUnitId').value;
+      const input = document.getElementById('ownerTargetUnitId');
+      const id = getOwnerTargetUnitId();
       const u = RESIDENCES.find(item => item.id === id);
+      input.setCustomValidity(input.value.trim() && !u ? 'Vui lòng chọn một căn hộ trong danh sách gợi ý hoặc nhập đúng mã căn.' : '');
       if (!u) return;
       document.getElementById('ownerTitle').value = u.title;
       document.getElementById('ownerPriceUsd').value = u.priceUsd;
@@ -3603,6 +3664,7 @@
       document.getElementById('ownerDownSpeed').value = u.downloadMbps || '';
       document.getElementById('ownerUpSpeed').value = u.uploadMbps || '';
       document.getElementById('ownerNextAvailableNote').value = u.nextAvailableNote || '';
+      updateOwnerSummary();
       updateOwnerFxPreview();
     }
 
@@ -3614,13 +3676,15 @@
 
     function clearOwnerFormFields() {
       document.getElementById('ownerSubmissionForm').reset();
+      populateOwnerUnitDatalist();
       document.getElementById('editingProposalId').value = '';
       document.getElementById('ownerFormModeTag').textContent = 'Chế độ: Đăng tin mới';
       document.getElementById('btnCancelProposalEdit').classList.add('hidden');
       document.getElementById('btnSubmitOwnerProposal').textContent = 'Gửi Thông Tin Bất Động Sản Cho OHD';
       document.getElementById('ownerTargetUnitId').disabled = true;
-      document.getElementById('ownerAiPreviewPanel').classList.add('hidden');
-      lastGeneratedAiDraft = null;
+      document.getElementById('ownerTargetUnitId').required = false;
+      document.getElementById('ownerTargetUnitId').setCustomValidity('');
+      updateOwnerSummary();
       updateOwnerFxPreview();
     }
 
@@ -3670,6 +3734,7 @@
       document.getElementById('ownerDepositPolicy').value = record.depositPolicy || '1_month';
       document.getElementById('ownerVerificationChoice').value = record.verificationChoice || 'owner_confirmed';
       document.getElementById('ownerNote').value = record.ownerNote || '';
+      document.getElementById('ownerSuggestedListingContent').value = record.suggestedListingContent || '';
 
       const setGroupChecks = (name, vals) => {
         const set = new Set(vals || []);
@@ -3688,6 +3753,7 @@
       setGroupChecks('owner_ohd_network', record.ohdNetwork);
       setGroupChecks('owner_rules', record.rules);
 
+      updateOwnerSummary();
       updateOwnerFxPreview();
 
       document.getElementById('ownerFormModeTag').textContent = `Chế độ: Sửa tin đã gửi (${record.proposalId})`;
@@ -3709,7 +3775,7 @@
       if (lastSubmittedProposalCode) {
         document.getElementById('ownerLookupCodeInput').value = lastSubmittedProposalCode;
         document.getElementById('ownerCodeLookupStatus').textContent =
-          `✓ Đã lưu Mã Tin ${lastSubmittedProposalCode}. Bạn có thể nhập mã này vào ô bên phải hoặc mở link từ email bất cứ lúc nào để sửa tin.`;
+          `✓ Đã lưu Mã Tin ${lastSubmittedProposalCode}. Bạn có thể nhập mã này vào ô bên phải hoặc mở link đã lưu trên trình duyệt này để sửa tin.`;
       }
     }
 
@@ -3775,78 +3841,50 @@
       });
     }
 
-    async function generateOwnerAiSuggestion() {
-      const btn = document.getElementById('btnRunOwnerAiDraft');
-      const statusEl = document.getElementById('aiEngineStatusText');
-      const zoneVal = document.getElementById('ownerZone').value;
-      const bedVal = document.getElementById('ownerBedrooms').value;
-      const areaVal = Number(document.getElementById('ownerAreaSqm').value) || 48;
-      const distVal = Number(document.getElementById('ownerDistanceMeters').value) || 200;
-      const priceVal = Number(document.getElementById('ownerPriceUsd').value) || 350;
-      const rawNote = document.getElementById('ownerNote').value.trim();
+    function updateOwnerSummary() {
+      const bedroom = document.getElementById('ownerBedrooms').value;
+      const bedroomSummary = {
+        studio: 'Studio (không gian mở)',
+        '1br': '1BR (phòng ngủ riêng có cửa)',
+        '2br': '2BR (2 phòng ngủ riêng)',
+        '3br': '3BR (3 phòng ngủ riêng)',
+        '4br_plus': '4+ phòng ngủ'
+      }[bedroom] || BEDROOM_LABELS[bedroom] || bedroom;
+      const bedroomTitle = BEDROOM_LABELS[bedroom] || bedroom;
+      const propertyType = document.getElementById('ownerType').value;
+      const propertyTypeLabel = TYPE_LABELS[propertyType] || propertyType;
+      const zone = document.getElementById('ownerZone').value;
+      const zoneLabel = ZONE_LABELS[zone] || zone;
+      const area = document.getElementById('ownerAreaSqm').value || '—';
+      const distance = document.getElementById('ownerDistanceMeters').value || '—';
+      const price = Number(document.getElementById('ownerPriceUsd').value) || 0;
 
-      const bedVi = bedVal === 'studio' ? 'Studio (không gian mở)' : `${bedVal.toUpperCase()} (phòng ngủ riêng có cửa)`;
-      const bedEn = bedVal === 'studio' ? 'Open-Plan Studio' : `${bedVal.toUpperCase()} Residence`;
-
-      const fallback = {
-        title_en: `${bedEn} (${areaVal}m²) — ${ZONE_LABELS[zoneVal] || zoneVal}`,
-        summary_vi: `${bedVi}, diện tích ${areaVal}m², cách biển ${distVal}m tại ${ZONE_LABELS[zoneVal] || zoneVal}. Giá đề xuất $${priceVal}/tháng (~${formatVndEstimate(priceVal)}). ${rawNote ? `Ghi chú chủ nhà: ${rawNote}` : ''}`,
-        field_note_en: `Owner-submitted ${areaVal}m² ${bedEn.toLowerCase()}, ${distVal}m from beach in ${ZONE_LABELS[zoneVal] || zoneVal} ($${priceVal}/mo). ${rawNote ? `Host details: ${rawNote}. ` : ''}Pending OHD 08:00–12:00 morning verification.`,
-        warnings: rawNote ? [] : ['Nên ghi rõ giá điện/nước, dung tích tủ lạnh và địa chỉ nội bộ để OHD hẹn lịch khảo sát ca sáng.']
-      };
-
-      const cfg = loadN8nConfig();
-      btn.disabled = true;
-      btn.textContent = 'Đang tạo...';
-
-      let result = fallback;
-      if (cfg.webhookUrl) {
-        try {
-          const resp = await fetch(cfg.webhookUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ zone: zoneVal, bedrooms: bedVal, areaSqm: areaVal, distanceMeters: distVal, priceUsd: priceVal, ownerNote: rawNote })
-          });
-          if (resp.ok) {
-            const data = await resp.json();
-            result = {
-              title_en: data.title_en || fallback.title_en,
-              summary_vi: data.summary_vi || fallback.summary_vi,
-              field_note_en: data.field_note_en || fallback.field_note_en,
-              warnings: Array.isArray(data.missing_warnings) ? data.missing_warnings : fallback.warnings
-            };
-          }
-        } catch (e) {}
-      }
-
-      lastGeneratedAiDraft = result;
-      statusEl.textContent = cfg.webhookUrl ? 'Đã lấy đề xuất từ n8n / Qwen 3.5' : 'Đã tạo bản đề xuất chuẩn OHD';
-      document.getElementById('aiSuggestedViSummary').textContent = result.summary_vi;
-      document.getElementById('aiSuggestedEnTitle').textContent = result.title_en;
-      document.getElementById('aiSuggestedEnNote').textContent = result.field_note_en;
-
-      const warnEl = document.getElementById('aiMissingWarnings');
-      if (result.warnings.length) {
-        warnEl.textContent = `Lưu ý: ${result.warnings.join(' · ')}`;
-        warnEl.classList.remove('hidden');
-      } else {
-        warnEl.classList.add('hidden');
-      }
-
-      document.getElementById('ownerAiPreviewPanel').classList.remove('hidden');
-      btn.disabled = false;
-      btn.textContent = 'AI Suggest Copy';
+      document.getElementById('ownerSummaryViText').textContent =
+        `Căn ${bedroomSummary} — ${propertyTypeLabel}, diện tích ${area}m², cách biển ${distance}m tại ${zoneLabel}. Giá đề xuất $${price}/tháng (~${formatVndEstimate(price)}).`;
+      document.getElementById('ownerSummaryEnTitle').textContent =
+        `${bedroomTitle} ${propertyTypeLabel} — ${zoneLabel}`;
+      document.getElementById('ownerSummaryEnDescription').textContent =
+        `Approx. ${area} m², ${distance} m from the beach; $${price}/month (~${formatVndEstimate(price)}).`;
     }
 
-    function applyAiSuggestionToForm() {
-      if (!lastGeneratedAiDraft) return;
-      document.getElementById('ownerTitle').value = lastGeneratedAiDraft.title_en;
-      document.getElementById('ownerNote').value = lastGeneratedAiDraft.field_note_en;
+    function copyOwnerSummaryToDraft() {
+      document.getElementById('ownerSuggestedListingContent').value = [
+        document.getElementById('ownerSummaryViText').textContent,
+        document.getElementById('ownerSummaryEnTitle').textContent,
+        document.getElementById('ownerSummaryEnDescription').textContent
+      ].join('\n');
     }
 
     async function submitOwnerProposal(e) {
       e.preventDefault();
       const actionType = document.getElementById('ownerActionType').value;
+      const targetUnitId = actionType === 'update_unit' ? getOwnerTargetUnitId() : '';
+      if (actionType === 'update_unit' && !targetUnitId) {
+        const targetUnitInput = document.getElementById('ownerTargetUnitId');
+        targetUnitInput.setCustomValidity('Vui lòng chọn một căn hộ trong danh sách gợi ý hoặc nhập đúng mã căn.');
+        targetUnitInput.reportValidity();
+        return;
+      }
       const priceUsd = Number(document.getElementById('ownerPriceUsd').value) || 350;
       const existingId = (document.getElementById('editingProposalId')?.value || '').trim();
       const proposalId = existingId || `PROP-${Date.now().toString().slice(-5)}`;
@@ -3859,7 +3897,7 @@
         proposalId,
         approvalStatus: 'pending',
         actionType,
-        targetUnitId: actionType === 'update_unit' ? document.getElementById('ownerTargetUnitId').value : '',
+        targetUnitId,
         ownerName: document.getElementById('ownerName').value.trim(),
         ownerContact: document.getElementById('ownerContact').value.trim(),
         ownerEmail,
@@ -3898,6 +3936,7 @@
         verificationChoice: document.getElementById('ownerVerificationChoice').value,
         nextAvailableNote: document.getElementById('ownerNextAvailableNote').value.trim(),
         ownerNote: document.getElementById('ownerNote').value.trim(),
+        suggestedListingContent: document.getElementById('ownerSuggestedListingContent')?.value.trim() || '',
         createdAt: new Date().toLocaleString()
       };
 
@@ -3917,7 +3956,6 @@
 
       lastSubmittedProposalCode = proposalId;
       document.getElementById('generatedProposalCodeText').textContent = proposalId;
-      document.getElementById('confirmedOwnerEmailText').textContent = ownerEmail;
       document.getElementById('ownerDirectEditLink').textContent = editUrl;
       document.getElementById('ownerDirectEditLink').href = editUrl;
 
@@ -3926,7 +3964,7 @@
       successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
       const fb = document.getElementById('ownerSubmitFeedback');
-      fb.textContent = `${existingId ? 'Đã cập nhật' : 'Đã tiếp nhận'} hồ sơ đủ 22 trường (${proposal.proposalId}) — "${proposal.title}" ($${proposal.priceUsd}/tháng). ${crmRes.synced ? 'Đã đồng bộ thẳng lên Google Sheets CRM & gửi email thông báo.' : 'Đã lưu vào hàng chờ duyệt Admin.'}`;
+      fb.textContent = `${existingId ? 'Đã cập nhật' : 'Đã tiếp nhận'} hồ sơ đủ 22 trường (${proposal.proposalId}) — "${proposal.title}" ($${proposal.priceUsd}/tháng). ${crmRes.synced ? 'Đã đồng bộ thẳng lên Google Sheets CRM.' : 'Đã lưu vào hàng chờ duyệt Admin.'}`;
       fb.classList.remove('hidden');
 
       document.getElementById('editingProposalId').value = '';
@@ -4222,7 +4260,6 @@
         document.getElementById('adminFxRateInput').value = fxRateVnd;
         const cfg = loadN8nConfig();
         document.getElementById('crmWebhookUrlInput').value = cfg.crmWebhookUrl;
-        document.getElementById('n8nWebhookUrlInput').value = cfg.webhookUrl;
         document.getElementById('advisorEmailInput').value = cfg.advisorEmail;
         updateAdminBanner();
         renderAdminAccountsList();
@@ -4796,6 +4833,11 @@
             <textarea id="admPropNote" rows="3" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900">${esc(p.ownerNote || '')}</textarea>
           </div>
 
+          <div>
+            <label for="admPropSuggestedContent" class="block font-bold text-stone-800 mb-1">Nội Dung Bài Đăng Đề Xuất (Tùy chọn — Chủ nhà tự viết hoặc dán bản đã nhờ AI biên tập)</label>
+            <textarea id="admPropSuggestedContent" rows="5" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900">${esc(p.suggestedListingContent || '')}</textarea>
+          </div>
+
           <div class="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-end gap-2">
             <button type="button" data-action="close-proposal-review" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold cursor-pointer">
               Đóng
@@ -4870,6 +4912,7 @@
       p.rules = getChecked('adm_prop_rules');
       p.verificationChoice = document.getElementById('admPropVerification').value;
       p.ownerNote = document.getElementById('admPropNote').value.trim();
+      p.suggestedListingContent = document.getElementById('admPropSuggestedContent').value.trim();
 
       const hasRawInput = typeof p.rawPhotoFolderUrl === 'string' && p.rawPhotoFolderUrl.trim() !== '';
       const hasCleanInput = typeof p.cleanPhotoFolderUrl === 'string' && p.cleanPhotoFolderUrl.trim() !== '';
@@ -4963,7 +5006,7 @@
         return `
           <div class="bg-white rounded-xl border border-stone-200 p-3 space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-stone-900"><span class="font-mono text-brand-800">${esc(u.id)}</span> · ${esc(unitTitle)}</span>
+              <span class="font-bold text-stone-900"><span class="font-mono text-brand-800">${esc(u.id)}</span> ${u.publicReviewPending === true ? '<span class="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">Đang tạm ẩn — Chờ duyệt lại</span>' : ''} · ${esc(unitTitle)}</span>
               <span class="text-stone-600 font-semibold">~${formatVndEstimate(priceUsd)}/mo</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -4981,6 +5024,12 @@
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="unitNote_${esc(u.id)}" value="${esc(u.morningNote || '')}" class="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5" />
               <button type="button" data-action="save-unit-row" data-unit-id="${esc(u.id)}" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white font-semibold cursor-pointer">Save</button>
+            </div>
+            <div class="flex flex-wrap justify-end gap-2">
+              <button type="button" data-action="edit-unit-details" data-unit-id="${esc(u.id)}" class="px-3 py-1.5 rounded-lg bg-white hover:bg-brand-50 border border-brand-300 text-brand-800 font-semibold cursor-pointer">Sửa đầy đủ</button>
+              ${u.publicReviewPending === true
+                ? `<button type="button" data-action="republish-unit-approved" data-unit-id="${esc(u.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer">Duyệt đăng lại</button>`
+                : `<button type="button" data-action="hide-unit-pending-review" data-unit-id="${esc(u.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-semibold cursor-pointer">Tạm ẩn / Chờ duyệt</button>`}
             </div>
             <div id="photoError_${escapeHtmlAttr(u.id)}" class="hidden p-2 rounded-lg bg-rose-100 border border-rose-300 text-rose-900 text-[11px] font-semibold"></div>
             <div class="pt-2.5 border-t border-stone-100 grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
@@ -5037,6 +5086,226 @@
       bindDelegatedActionHandlers(box);
     }
 
+    function openAdminUnitEditModal(unitId) {
+      const unit = RESIDENCES.find(item => item.id === unitId);
+      const modalEl = document.getElementById('adminUnitEditModal');
+      const box = document.getElementById('adminUnitEditContent');
+      if (!unit || !modalEl || !box) return;
+
+      const optionsMarkup = (options, selected) => Object.entries(options).map(([value, label]) =>
+        `<option value="${escapeHtmlAttr(value)}" ${value === selected ? 'selected' : ''}>${esc(label)}</option>`
+      ).join('');
+      const verification = asSafeArray(unit.verification).includes('morning_verified') ? 'morning_verified' : 'owner_confirmed';
+      const availabilityStatus = unit.availabilityStatus || 'available';
+
+      box.innerHTML = `
+        <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-start justify-between gap-3">
+          <div>
+            <h2 id="adminUnitEditHeading" class="text-base sm:text-lg font-bold text-stone-900">Sửa đầy đủ căn ${esc(unit.id)}</h2>
+            <p class="text-xs text-stone-600 mt-1">Các thay đổi sẽ lưu vào trình duyệt và cập nhật danh sách Admin/công khai.</p>
+          </div>
+          <button type="button" data-action="close-admin-unit-edit" aria-label="Đóng" class="text-stone-500 hover:text-stone-900 text-2xl leading-none p-1 cursor-pointer">&times;</button>
+        </div>
+        <div class="p-5 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="font-semibold text-stone-700 sm:col-span-2">Tiêu đề
+              <input id="adminUnitEditTitle" type="text" value="${esc(unit.title || '')}" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900" />
+            </label>
+            <label class="font-semibold text-stone-700">Khu vực
+              <select id="adminUnitEditZone" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2">${optionsMarkup(ZONE_LABELS, unit.zone)}</select>
+            </label>
+            <label class="font-semibold text-stone-700">Loại căn
+              <select id="adminUnitEditType" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2">${optionsMarkup(TYPE_LABELS, unit.type)}</select>
+            </label>
+            <label class="font-semibold text-stone-700">Phòng ngủ
+              <select id="adminUnitEditBedrooms" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2">${optionsMarkup(BEDROOM_LABELS, unit.bedrooms)}</select>
+            </label>
+            <label class="font-semibold text-stone-700">Diện tích (m²)
+              <input id="adminUnitEditArea" type="number" min="12" value="${escapeHtmlAttr(unit.areaSqm ?? '')}" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900" />
+            </label>
+            <label class="font-semibold text-stone-700">Khoảng cách biển (m)
+              <input id="adminUnitEditDistance" type="number" min="10" max="3000" value="${escapeHtmlAttr(unit.distanceMeters ?? '')}" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900" />
+            </label>
+            <label class="font-semibold text-stone-700">Giá thuê/tháng (USD)
+              <input id="adminUnitEditPrice" type="number" min="50" value="${escapeHtmlAttr(unit.priceUsd ?? '')}" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900" />
+            </label>
+            <label class="font-semibold text-stone-700">Trạng thái cho thuê
+              <select id="adminUnitEditAvailability" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2">
+                <option value="available" ${availabilityStatus === 'available' ? 'selected' : ''}>Available</option>
+                <option value="reserved" ${availabilityStatus === 'reserved' ? 'selected' : ''}>Reserved / Booked</option>
+                <option value="rented" ${availabilityStatus === 'rented' ? 'selected' : ''}>Rented</option>
+              </select>
+            </label>
+            <label class="font-semibold text-stone-700">Trạng thái xác thực
+              <select id="adminUnitEditVerification" class="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-2">
+                <option value="owner_confirmed" ${verification === 'owner_confirmed' ? 'selected' : ''}>Chủ nhà xác nhận</option>
+                <option value="morning_verified" ${verification === 'morning_verified' ? 'selected' : ''}>Đã kiểm chứng ca sáng</option>
+              </select>
+            </label>
+            <label class="font-semibold text-stone-700">Ghi chú tình trạng trống
+              <input id="adminUnitEditNextAvailable" type="text" value="${esc(unit.nextAvailableNote || '')}" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900" />
+            </label>
+            <label class="font-semibold text-stone-700 sm:col-span-2">Nội dung mô tả
+              <textarea id="adminUnitEditDescription" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900">${esc(unit.description || '')}</textarea>
+            </label>
+            <label class="font-semibold text-stone-700 sm:col-span-2">Tiện nghi chính — Góc làm việc &amp; Wi-Fi
+              <textarea id="adminUnitEditWorkSpec" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900">${esc(unit.workSpec || '')}</textarea>
+            </label>
+            <label class="font-semibold text-stone-700 sm:col-span-2">Tiện nghi chính — Bếp
+              <textarea id="adminUnitEditKitchenSpec" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900">${esc(unit.kitchenSpec || '')}</textarea>
+            </label>
+            <label class="font-semibold text-stone-700 sm:col-span-2">Hóa đơn &amp; phí
+              <textarea id="adminUnitEditUtilitySummary" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900">${esc(unit.utilitySummary || '')}</textarea>
+            </label>
+            <label class="font-semibold text-stone-700 sm:col-span-2">Ban công &amp; tầm nhìn
+              <input id="adminUnitEditBalconyLabel" type="text" value="${esc(unit.balconyTopLabel || '')}" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900" />
+            </label>
+            <label class="font-semibold text-stone-700 sm:col-span-2">Ghi chú ca sáng
+              <textarea id="adminUnitEditMorningNote" rows="3" class="mt-1 w-full rounded-lg border border-stone-300 px-2.5 py-2 text-stone-900">${esc(unit.morningNote || '')}</textarea>
+            </label>
+          </div>
+          <div class="pt-3 border-t border-stone-200 flex justify-end gap-2">
+            <button type="button" data-action="close-admin-unit-edit" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold cursor-pointer">Hủy</button>
+            <button type="button" data-action="save-admin-unit-details" data-unit-id="${esc(unit.id)}" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold cursor-pointer">Lưu thay đổi</button>
+          </div>
+        </div>
+      `;
+      bindDelegatedActionHandlers(box);
+      modalEl.classList.remove('hidden');
+      modalEl.scrollTop = 0;
+    }
+
+    function closeAdminUnitEditModal() {
+      document.getElementById('adminUnitEditModal')?.classList.add('hidden');
+    }
+
+    function adminSaveUnitDetails(unitId) {
+      const unit = RESIDENCES.find(item => item.id === unitId);
+      if (!unit) return;
+
+      const title = document.getElementById('adminUnitEditTitle').value.trim();
+      const area = Number(document.getElementById('adminUnitEditArea').value);
+      const distance = Number(document.getElementById('adminUnitEditDistance').value);
+      const price = Number(document.getElementById('adminUnitEditPrice').value);
+      if (!title || !Number.isFinite(area) || area < 12 || !Number.isFinite(distance) || distance < 10 || distance > 3000 || !Number.isFinite(price) || price < 50) {
+        notifyAdminMessage('Vui lòng nhập tiêu đề, diện tích từ 12 m², khoảng cách 10–3.000 m và giá từ 50 USD hợp lệ.', true);
+        return;
+      }
+
+      const previousState = { ...unit };
+      const zone = document.getElementById('adminUnitEditZone').value;
+      const type = document.getElementById('adminUnitEditType').value;
+      const bedrooms = document.getElementById('adminUnitEditBedrooms').value;
+      const verification = document.getElementById('adminUnitEditVerification').value;
+      unit.title = title;
+      unit.zone = zone;
+      unit.zoneLabel = ZONE_LABELS[zone] || zone;
+      unit.type = type;
+      unit.typeLabel = TYPE_LABELS[type] || type;
+      unit.bedrooms = bedrooms;
+      unit.bedroomLabel = BEDROOM_LABELS[bedrooms] || bedrooms;
+      unit.areaSqm = area;
+      unit.distanceBucket = distance <= 300 ? 'under_300m' : distance <= 1000 ? '300_1000m' : '1_3km';
+      unit.distanceMeters = distance;
+      unit.priceUsd = price;
+      unit.availabilityStatus = document.getElementById('adminUnitEditAvailability').value;
+      unit.nextAvailableNote = document.getElementById('adminUnitEditNextAvailable').value.trim();
+      unit.description = document.getElementById('adminUnitEditDescription').value.trim();
+      unit.workSpec = document.getElementById('adminUnitEditWorkSpec').value.trim();
+      unit.kitchenSpec = document.getElementById('adminUnitEditKitchenSpec').value.trim();
+      unit.utilitySummary = document.getElementById('adminUnitEditUtilitySummary').value.trim();
+      unit.balconyTopLabel = document.getElementById('adminUnitEditBalconyLabel').value.trim();
+      unit.morningNote = document.getElementById('adminUnitEditMorningNote').value.trim();
+      unit.verification = asSafeArray(unit.verification).filter(value => value !== 'morning_verified' && value !== 'owner_confirmed');
+      unit.verification.push(verification);
+      unit.verificationBadge = verification === 'morning_verified'
+        ? 'Morning Tour Verified (08:00–12:00)'
+        : 'Owner Confirmed · Pending Morning Tour';
+
+      if (saveResidences() === false) {
+        Object.assign(unit, previousState);
+        notifyAdminMessage('Không thể lưu thay đổi căn hộ xuống bộ nhớ.', true);
+        return;
+      }
+
+      closeAdminUnitEditModal();
+      renderAdminUnitRows();
+      applyFiltersAndRender();
+      notifyAdminMessage(`Đã lưu đầy đủ thông tin căn ${unitId}.`);
+    }
+
+    function adminSetUnitPendingReview(unitId) {
+      const unit = RESIDENCES.find(item => item.id === unitId);
+      if (!unit || !window.confirm(`Tạm ẩn căn ${unitId} khỏi trang khách thuê và đưa ảnh về chờ duyệt?`)) return;
+
+      const previousState = {
+        photoStatus: unit.photoStatus,
+        publicReviewPending: unit.publicReviewPending
+      };
+      unit.photoStatus = 'pending_review';
+      unit.publicReviewPending = true;
+      if (saveResidences() === false) {
+        Object.assign(unit, previousState);
+        notifyAdminMessage('Không thể lưu trạng thái chờ duyệt cho căn hộ.', true);
+        return;
+      }
+
+      renderAdminUnitRows();
+      applyFiltersAndRender();
+      notifyAdminMessage(`Đã tạm ẩn căn ${unitId}; chọn Đã duyệt đăng ở cấu hình ảnh để hiển thị lại.`);
+    }
+
+    function adminRepublishUnit(unitId) {
+      const unit = RESIDENCES.find(item => item.id === unitId);
+      if (!unit || unit.publicReviewPending !== true || !window.confirm(`Duyệt đăng lại căn ${unitId} sau khi kiểm tra an toàn ảnh?`)) return;
+
+      const internalVal = normalizeDriveUrl(document.getElementById(`internalPhotoInput_${unitId}`)?.value, '');
+      const cleanVal = normalizeDriveUrl(document.getElementById(`cleanPhotoInput_${unitId}`)?.value, '');
+      const rawCoverInput = (document.getElementById(`coverPhotoInput_${unitId}`)?.value || '').trim();
+      const coverVal = rawCoverInput ? normalizeDriveUrl(rawCoverInput, '') : '';
+      const errEl = document.getElementById(`photoError_${unitId}`);
+      const errMsg = validatePhotoSafety(internalVal, cleanVal, 'approved_public', coverVal);
+      if (errMsg) {
+        if (errEl) {
+          errEl.textContent = errMsg;
+          errEl.classList.remove('hidden');
+        }
+        notifyAdminMessage(`Không thể đăng lại căn ${unitId}: ${errMsg}`, true);
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+
+      const previousState = {
+        internalPhotoFolderUrl: unit.internalPhotoFolderUrl,
+        cleanPhotoFolderUrl: unit.cleanPhotoFolderUrl,
+        imageUrl: unit.imageUrl,
+        photoStatus: unit.photoStatus,
+        publicReviewPending: unit.publicReviewPending,
+        photoCountLimit: unit.photoCountLimit
+      };
+      unit.internalPhotoFolderUrl = internalVal;
+      unit.cleanPhotoFolderUrl = cleanVal;
+      unit.imageUrl = sanitizeStoredCoverUrl(coverVal, internalVal);
+      if (unit.photoStatus === 'pending_review') unit.photoStatus = 'approved_public';
+      unit.publicReviewPending = false;
+      unit.photoCountLimit = 20;
+
+      if (saveResidences() === false) {
+        Object.assign(unit, previousState);
+        const saveErrMsg = 'Không thể lưu trạng thái đăng lại vào bộ nhớ trình duyệt.';
+        if (errEl) {
+          errEl.textContent = saveErrMsg;
+          errEl.classList.remove('hidden');
+        }
+        notifyAdminMessage(saveErrMsg, true);
+        return;
+      }
+
+      renderAdminUnitRows();
+      applyFiltersAndRender();
+      notifyAdminMessage(`Đã duyệt đăng lại căn ${unitId}.`);
+    }
+
     function adminSaveUnitPhotoConfig(unitId) {
       const u = RESIDENCES.find(item => item.id === unitId);
       if (!u) return;
@@ -5064,6 +5333,7 @@
         cleanPhotoFolderUrl: u.cleanPhotoFolderUrl,
         imageUrl: u.imageUrl,
         photoStatus: u.photoStatus,
+        publicReviewPending: u.publicReviewPending,
         photoCountLimit: u.photoCountLimit
       };
 
@@ -5071,6 +5341,7 @@
       u.cleanPhotoFolderUrl = cleanVal;
       u.imageUrl = sanitizeStoredCoverUrl(coverVal, internalVal);
       u.photoStatus = resolveApprovedPublicStatus(statusVal, cleanVal, internalVal);
+      if (u.photoStatus === 'approved_public') u.publicReviewPending = false;
       u.photoCountLimit = 20;
 
       const saved = saveResidences();
@@ -5136,21 +5407,44 @@
       if (!item) return;
       const val = document.getElementById(`qaReply_${qaId}`)?.value.trim() || '';
       item.reply = val;
-      saveFieldBoard(board);
+      if (!saveFieldBoard(board)) {
+        notifyAdminMessage('Không thể lưu phản hồi xuống bộ nhớ trình duyệt.', true);
+        return;
+      }
       renderAdminFieldBoard();
       renderFieldNotesBoard();
+    }
+
+    function adminDeleteBoardNote(qaId) {
+      const board = loadFieldBoard();
+      const nextBoard = board.filter(item => item.id !== qaId);
+      if (nextBoard.length === board.length || !window.confirm('Xóa câu hỏi này khỏi bảng tin? Thao tác này sẽ xóa ở cả trang Admin và trang chủ nhà.')) return;
+      if (!saveFieldBoard(nextBoard)) {
+        notifyAdminMessage('Không thể xóa câu hỏi do trình duyệt không lưu được dữ liệu.', true);
+        return;
+      }
+      renderAdminFieldBoard();
+      renderFieldNotesBoard();
+      notifyAdminMessage('Đã xóa câu hỏi khỏi bảng tin.');
     }
 
     function renderAdminFieldBoard() {
       const box = document.getElementById('adminFieldBoardList');
       if (!box) return;
       const board = loadFieldBoard();
+      if (!board.length) {
+        box.innerHTML = '<div class="text-stone-500">Chưa có câu hỏi nào trên bảng tin.</div>';
+        return;
+      }
       box.innerHTML = board.map(item => `
         <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
           <div class="font-bold text-stone-900">${esc(item.author)} (${esc(item.topic)}): <span class="font-normal text-stone-700">${esc(item.question)}</span></div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="text" id="qaReply_${esc(item.id)}" value="${esc(item.reply || '')}" placeholder="Nhập câu trả lời của Admin..." class="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5" />
-            <button type="button" data-action="save-admin-board-reply" data-qa-id="${esc(item.id)}" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-semibold cursor-pointer">Lưu Phản Hồi</button>
+            <div class="flex gap-2">
+              <button type="button" data-action="save-admin-board-reply" data-qa-id="${esc(item.id)}" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-semibold cursor-pointer">Lưu Phản Hồi</button>
+              <button type="button" data-action="delete-admin-board-note" data-qa-id="${esc(item.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-semibold cursor-pointer">Xóa</button>
+            </div>
           </div>
         </div>
       `).join('');
@@ -5231,6 +5525,7 @@
               <div class="text-stone-500 font-semibold">${esc(unit.zoneLabel)} &bull; ${esc(unit.distanceMeters)}m to beach (${esc(DISTANCE_LABELS[unit.distanceBucket] || unit.distanceBucket)})</div>
               <h3 class="text-xl sm:text-2xl font-bold text-stone-900 mt-1">${esc(unit.title)}</h3>
               <div class="text-stone-600 mt-1">${esc(unit.typeLabel)} &bull; ${esc(unit.bedroomLabel)} &bull; ${esc(unit.bathroomLabel)} &bull; ${esc(unit.areaSqm)} m&sup2; &bull; ${esc(unit.nextAvailableNote || 'Available now')}</div>
+              ${unit.description ? `<p class="text-stone-700 mt-2">${esc(unit.description)}</p>` : ''}
             </div>
             <div class="sm:text-right shrink-0">
               <div class="text-2xl font-bold text-brand-900">$${esc(unit.priceUsd)}<span class="text-xs font-normal text-stone-500"> / month</span></div>
@@ -5378,6 +5673,7 @@
     });
 
     // Initialize clean default state & handle ?edit_code=PROP-... link from email
+    updateOwnerSummary();
     syncDrawerInputsFromState();
     applyFiltersAndRender();
 
