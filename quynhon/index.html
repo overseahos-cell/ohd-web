@@ -35,6 +35,44 @@
       }
     };
   </script>
+  <style>
+    #unitDetailContent {
+      width: 95vw;
+      max-width: 1200px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    #unitDetailContent .text-xs,
+    #unitDetailContent [class~="text-[10px]"],
+    #unitDetailContent [class~="text-[11px]"],
+    #unitDetailContent [class~="text-[12px]"] {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #unitDetailContent .text-xs .leading-relaxed {
+      line-height: 1.5;
+    }
+
+    #bookingModalContent {
+      width: 94vw;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    #bookingModalContent .text-xs,
+    #bookingModalContent [class~="text-[10px]"],
+    #bookingModalContent [class~="text-[11px]"],
+    #bookingModalContent [class~="text-[12px]"],
+    #bookingModalContent input:not([type="hidden"]),
+    #bookingModalContent select,
+    #bookingModalContent textarea {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+  </style>
 </head>
 <body class="bg-sand-50 text-stone-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
 
@@ -152,7 +190,8 @@
             id="zoneGoogleMapFrame"
             title="Quy Nhon Coastal Zone Google Map"
             src="https://maps.google.com/maps?q=Xuan%20Dieu%20Beach%20Quy%20Nhon&t=&z=14&ie=UTF8&iwloc=&output=embed"
-            class="w-full h-full border-0"
+            class="w-full h-full block border-0"
+            style="border:0; width:100%; height:100%;"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
@@ -1774,7 +1813,7 @@
 
   <!-- Tenant Tour Booking & Custom Search Modal -->
   <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-stone-900/65 overflow-y-scroll overscroll-contain px-3 py-6 sm:p-6" style="-webkit-overflow-scrolling: touch; touch-action: pan-y;" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-2xl border border-stone-200 max-w-lg w-full mx-auto my-2 sm:my-8 shadow-xl flex flex-col">
+    <div id="bookingModalContent" class="bg-white rounded-2xl border border-stone-200 max-w-lg w-full mx-auto my-2 sm:my-8 shadow-xl flex flex-col">
       <div class="flex items-start justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-6 pb-3 border-b border-stone-100">
         <div>
           <h3 id="bookingHeading" class="text-base sm:text-lg font-bold text-stone-900">Book Morning Tour (08:00–12:00)</h3>
