@@ -1892,6 +1892,20 @@
   </div>
 
   <script>
+    const CONFIG = Object.freeze({
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
+      API_BASE_URL: '',
+      USE_REMOTE_BACKEND: false
+    });
+
+    const SUBMISSION_GUARDS = {
+      ownerProposal: false,
+      inquiry: false,
+      adminApproval: false,
+      adminProposalEdit: false
+    };
+
     const FX_STORAGE_KEY = 'ohd_quynhon_fx_vnd_per_usd_v20';
     const LISTINGS_STORAGE_KEY = 'ohd_quynhon_listings_v20';
     const PROPOSALS_STORAGE_KEY = 'ohd_quynhon_owner_proposals_v20';
@@ -2962,7 +2976,102 @@
     }
 
     function saveInquiries(list) {
-      try { localStorage.setItem(INQUIRIES_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      try {
+        localStorage.setItem(INQUIRIES_STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function saveProposal(proposal) {
+      if (!CONFIG.USE_REMOTE_BACKEND) {
+        const list = loadProposals();
+        const index = list.findIndex(item => item.proposalId === proposal.proposalId);
+        if (index >= 0) list[index] = proposal;
+        else list.unshift(proposal);
+        const saved = saveProposals(list);
+        return {
+          synced: saved !== false,
+          storage: 'local',
+          error: saved === false ? 'Không thể lưu proposal xuống thiết bị.' : ''
+        };
+      }
+
+      try {
+        const response = await fetch(`${CONFIG.API_BASE_URL}/api/proposals`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(proposal)
+        });
+        if (!response.ok) throw new Error(`Proposal remote save failed (${response.status})`);
+        const saved = await response.json().catch(() => ({}));
+        return { synced: true, storage: 'remote', data: saved, error: '' };
+      } catch (error) {
+        const list = loadProposals();
+        const index = list.findIndex(item => item.proposalId === proposal.proposalId);
+        if (index >= 0) list[index] = proposal;
+        else list.unshift(proposal);
+        saveProposals(list);
+        return {
+          synced: false,
+          storage: 'local',
+          error: error instanceof Error ? error.message : 'Lưu proposal trên server thất bại.'
+        };
+      }
+    }
+
+    async function saveInquiry(inquiry) {
+      if (!CONFIG.USE_REMOTE_BACKEND) {
+        const list = loadInquiries();
+        list.unshift(inquiry);
+        const saved = saveInquiries(list);
+        return {
+          synced: saved !== false,
+          storage: 'local',
+          error: saved === false ? 'Không thể lưu inquiry xuống thiết bị.' : ''
+        };
+      }
+
+      try {
+        const response = await fetch(`${CONFIG.API_BASE_URL}/api/inquiries`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(inquiry)
+        });
+        if (!response.ok) throw new Error(`Inquiry remote save failed (${response.status})`);
+        const saved = await response.json().catch(() => ({}));
+        return { synced: true, storage: 'remote', data: saved, error: '' };
+      } catch (error) {
+        const list = loadInquiries();
+        list.unshift(inquiry);
+        saveInquiries(list);
+        return {
+          synced: false,
+          storage: 'local',
+          error: error instanceof Error ? error.message : 'Lưu inquiry trên server thất bại.'
+        };
+      }
+    }
+
+    async function approveProposal(proposalId, approveLocally) {
+      if (!CONFIG.USE_REMOTE_BACKEND) {
+        await Promise.resolve(approveLocally());
+        return { synced: true, storage: 'local', error: '' };
+      }
+
+      try {
+        const response = await fetch(`${CONFIG.API_BASE_URL}/api/admin/approve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ proposalId })
+        });
+        if (!response.ok) throw new Error(`Proposal approval failed (${response.status})`);
+        const saved = await response.json().catch(() => ({}));
+        return { synced: true, storage: 'remote', data: saved, error: '' };
+      } catch (error) {
+        return { synced: false, storage: 'local', error: error instanceof Error ? error.message : 'Duyệt proposal trên server thất bại.' };
+      }
     }
 
     function loadFieldBoard() {
@@ -3697,7 +3806,7 @@
     }
 
     function loadProposalForEditingByCode(explicitCode) {
-      const code = (explicitCode || document.getElementById('ownerLookupCodeInput')?.value || '').trim().toUpperCase();
+      const code = (explicitCode || document.getElementById('ownerLookupCodeInput')?.value || '').trim();
       const statusEl = document.getElementById('ownerCodeLookupStatus');
       if (!code) {
         statusEl.textContent = 'Vui lòng nhập Mã Tin (VD: PROP-12345).';
@@ -3705,7 +3814,11 @@
       }
 
       const list = loadProposals();
-      const record = list.find(p => (p.proposalId || '').toUpperCase() === code);
+      const codeUpper = code.toUpperCase();
+      const record = list.find(p =>
+        (p.proposalId || '').toUpperCase() === codeUpper ||
+        (p.editToken || '') === code
+      );
       if (!record) {
         statusEl.textContent = `Không tìm thấy Mã Tin "${code}" trong dữ liệu trình duyệt này.`;
         return;
@@ -3880,6 +3993,11 @@
 
     async function submitOwnerProposal(e) {
       e.preventDefault();
+      if (SUBMISSION_GUARDS.ownerProposal) return;
+      SUBMISSION_GUARDS.ownerProposal = true;
+      const submitButton = document.getElementById('btnSubmitOwnerProposal');
+      if (submitButton) submitButton.disabled = true;
+      try {
       const actionType = document.getElementById('ownerActionType').value;
       const targetUnitId = actionType === 'update_unit' ? getOwnerTargetUnitId() : '';
       if (actionType === 'update_unit' && !targetUnitId) {
@@ -3908,6 +4026,7 @@
         rawPhotoFolderUrl: normalizeDriveUrl(document.getElementById('ownerPhotoAlbumUrl')?.value, ''),
         cleanPhotoFolderUrl: '',
         coverPhotoUrl: '',
+        r2CoverKey: '',
         photoStatus: 'pending_review',
         photoCountLimit: 20,
         title: document.getElementById('ownerTitle').value.trim(),
@@ -3943,14 +4062,7 @@
         createdAt: new Date().toLocaleString()
       };
 
-      const list = loadProposals();
-      const idx = list.findIndex(item => item.proposalId === proposalId);
-      if (idx >= 0) {
-        list[idx] = proposal;
-      } else {
-        list.unshift(proposal);
-      }
-      saveProposals(list);
+      const proposalSave = await saveProposal(proposal);
 
       const crmRes = await pushRecordToGoogleSheetsCrm(
         existingId ? 'owner_property_updated_by_code' : 'owner_property_submission_22_fields',
@@ -3967,7 +4079,14 @@
       successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
       const fb = document.getElementById('ownerSubmitFeedback');
-      fb.textContent = `${existingId ? 'Đã cập nhật' : 'Đã tiếp nhận'} hồ sơ đủ 22 trường (${proposal.proposalId}) — "${proposal.title}" ($${proposal.priceUsd}/tháng). ${crmRes.synced ? 'Đã đồng bộ thẳng lên Google Sheets CRM.' : 'Đã lưu vào hàng chờ duyệt Admin.'}`;
+      const remoteStorageMessage = CONFIG.USE_REMOTE_BACKEND
+        ? (proposalSave.synced
+          ? 'Đã đồng bộ lên server.'
+          : 'Đã lưu trong thiết bị, chưa đồng bộ.')
+        : (proposalSave.synced
+          ? 'Đã lưu trong thiết bị.'
+          : 'Không thể lưu trên thiết bị.');
+      fb.textContent = `${existingId ? 'Đã cập nhật' : 'Đã tiếp nhận'} hồ sơ đủ 22 trường (${proposal.proposalId}) — "${proposal.title}" ($${proposal.priceUsd}/tháng). ${remoteStorageMessage} ${crmRes.synced ? 'Đã đồng bộ thẳng lên Google Sheets CRM.' : ''}`;
       fb.classList.remove('hidden');
 
       document.getElementById('editingProposalId').value = '';
@@ -3976,6 +4095,10 @@
       document.getElementById('btnSubmitOwnerProposal').textContent = 'Gửi Thông Tin Bất Động Sản Cho OHD';
 
       renderOwnerSubmissions();
+      } finally {
+        SUBMISSION_GUARDS.ownerProposal = false;
+        if (submitButton) submitButton.disabled = false;
+      }
     }
 
     function renderOwnerSubmissions() {
@@ -4328,7 +4451,20 @@
       applyFiltersAndRender();
     }
 
-    function approveOwnerProposal(proposalId) {
+    async function approveOwnerProposal(proposalId) {
+      if (SUBMISSION_GUARDS.adminApproval) return;
+      SUBMISSION_GUARDS.adminApproval = true;
+      try {
+      if (CONFIG.USE_REMOTE_BACKEND) {
+        const approval = await approveProposal(proposalId, () => {});
+        if (!approval.synced) {
+          notifyAdminMessage(`Không thể duyệt trên server: ${approval.error}`, true);
+          return;
+        }
+        notifyAdminMessage('Đã duyệt proposal trên server.', false);
+        return;
+      }
+
       const proposals = loadProposals();
       const idx = proposals.findIndex(item => item.proposalId === proposalId);
       if (idx === -1) return;
@@ -4396,6 +4532,7 @@
             u.cleanPhotoFolderUrl = '';
             u.imageUrl = '';
             u.photoStatus = 'pending_review';
+            u.r2CoverKey = p.r2CoverKey || '';
           } else {
             u.internalPhotoFolderUrl = nextInternalUrl;
             u.imageUrl = sanitizeStoredCoverUrl(u.imageUrl, nextInternalUrl);
@@ -4446,6 +4583,7 @@
           morningNote: p.ownerNote || `Submitted by ${p.ownerName} (${p.proposalId}).`,
           internalPhotoFolderUrl: submittedInternalUrl,
           cleanPhotoFolderUrl: '',
+          r2CoverKey: p.r2CoverKey || '',
           photoCountLimit: 20,
           photoStatus: 'pending_review',
           imageUrl: ''
@@ -4493,6 +4631,9 @@
           ${storageWarning}
         `;
         fb.classList.remove('hidden');
+      }
+      } finally {
+        SUBMISSION_GUARDS.adminApproval = false;
       }
     }
 
@@ -4580,6 +4721,7 @@
         </div>
 
         <form data-action="submit-edited-proposal" data-proposal-id="${esc(p.proposalId)}" data-approve="false" class="p-5 space-y-5 text-xs">
+          <input type="hidden" id="admPropR2CoverKey" value="${esc(p.r2CoverKey || '')}" data-r2-cover-key="${esc(p.r2CoverKey || '')}" />
           <!-- Thông tin liên hệ & tiêu đề -->
           <div class="p-3.5 rounded-xl bg-sand-50 border border-stone-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
@@ -4888,8 +5030,11 @@
       if (modalEl) modalEl.classList.add('hidden');
     }
 
-    function saveAdminEditedProposal(e, proposalId, andApprove) {
+    async function saveAdminEditedProposal(e, proposalId, andApprove) {
       if (e) e.preventDefault();
+      if (SUBMISSION_GUARDS.adminProposalEdit) return;
+      SUBMISSION_GUARDS.adminProposalEdit = true;
+      try {
       const proposals = loadProposals();
       const p = proposals.find(item => item.proposalId === proposalId);
       if (!p) return;
@@ -4927,6 +5072,7 @@
       p.verificationChoice = document.getElementById('admPropVerification').value;
       p.ownerNote = document.getElementById('admPropNote').value.trim();
       p.suggestedListingContent = document.getElementById('admPropSuggestedContent').value.trim();
+      p.r2CoverKey = document.getElementById('admPropR2CoverKey')?.value.trim() || p.r2CoverKey || '';
 
       const hasRawInput = typeof p.rawPhotoFolderUrl === 'string' && p.rawPhotoFolderUrl.trim() !== '';
       const hasCleanInput = typeof p.cleanPhotoFolderUrl === 'string' && p.cleanPhotoFolderUrl.trim() !== '';
@@ -4945,22 +5091,32 @@
       if (hasCoverInput) p.coverPhotoUrl = sanitizeStoredCoverUrl(mappedCoverUrl, mappedInternalUrl);
       p.photoStatus = resolveApprovedPublicStatus(mappedPhotoStatus, mappedCleanUrl, mappedInternalUrl);
 
-      if (saveProposals(proposals) === false) {
+      const proposalSave = await saveProposal(p);
+      if (CONFIG.USE_REMOTE_BACKEND && !proposalSave.synced) {
+        notifyAdminMessage(`Không thể lưu đề xuất: ${proposalSave.error}`, true);
+        return;
+      }
+      if (saveProposals(proposals) === false && !CONFIG.USE_REMOTE_BACKEND) {
         notifyAdminMessage('Không thể lưu đề xuất xuống bộ nhớ.', true);
         return;
       }
 
       if (andApprove) {
         closeAdminProposalReviewModal();
-        approveOwnerProposal(proposalId);
+        await approveOwnerProposal(proposalId);
       } else {
         closeAdminProposalReviewModal();
         renderAdminPendingProposals();
         const fb = document.getElementById('adminApprovalFeedback');
         if (fb) {
-          fb.innerHTML = `<div class="font-bold text-emerald-900">&#10003; Đã lưu chỉnh sửa 22 trường cho tin <span class="font-mono">${proposalId}</span> (vẫn đang ở hàng chờ duyệt).</div>`;
+          fb.innerHTML = CONFIG.USE_REMOTE_BACKEND && !proposalSave.synced
+            ? `<div class="font-bold text-amber-900">Đã lưu trong thiết bị, chưa đồng bộ tin <span class="font-mono">${proposalId}</span>.</div>`
+            : `<div class="font-bold text-emerald-900">&#10003; Đã lưu chỉnh sửa 22 trường cho tin <span class="font-mono">${proposalId}</span> (vẫn đang ở hàng chờ duyệt).</div>`;
           fb.classList.remove('hidden');
         }
+      }
+      } finally {
+        SUBMISSION_GUARDS.adminProposalEdit = false;
       }
     }
 
@@ -5641,6 +5797,9 @@
 
     async function submitBookingMessage(e) {
       e.preventDefault();
+      if (SUBMISSION_GUARDS.inquiry) return;
+      SUBMISSION_GUARDS.inquiry = true;
+      try {
       const entry = {
         mode: document.getElementById('bookingMode').value,
         unitId: document.getElementById('bookingUnitId').value,
@@ -5654,20 +5813,28 @@
         createdAt: new Date().toLocaleString()
       };
 
-      const inquiries = loadInquiries();
-      inquiries.unshift(entry);
-      saveInquiries(inquiries);
+      const inquirySave = await saveInquiry(entry);
 
       const crmRes = await pushRecordToGoogleSheetsCrm('tenant_search_or_tour', entry);
 
       const fb = document.getElementById('bookingFeedback');
-      fb.textContent = `Sent! Recorded your contact (${entry.contactChannel}: ${entry.contactValue}) and 22-field search requirements. ${crmRes.synced ? 'Synced directly to Google Sheets CRM.' : 'Saved for your OHD local advisor.'}`;
+      const remoteStorageMessage = CONFIG.USE_REMOTE_BACKEND
+        ? (inquirySave.synced
+          ? 'Synced directly to the server.'
+          : 'Saved in this device, not synced.')
+        : (inquirySave.synced
+          ? 'Saved for your OHD local advisor.'
+          : 'Không thể lưu trên thiết bị.');
+      fb.textContent = `Sent! Recorded your contact (${entry.contactChannel}: ${entry.contactValue}) and 22-field search requirements. ${remoteStorageMessage} ${crmRes.synced ? 'Synced directly to Google Sheets CRM.' : ''}`;
       fb.classList.remove('hidden');
 
       document.getElementById('guestName').value = '';
       document.getElementById('guestContactValue').value = '';
       document.getElementById('guestDuration').value = '';
       document.getElementById('guestMessage').value = '';
+      } finally {
+        SUBMISSION_GUARDS.inquiry = false;
+      }
     }
 
     document.getElementById('bookingModal').addEventListener('click', function (e) {
@@ -5691,14 +5858,16 @@
       }
     });
 
-    // Initialize clean default state & handle ?edit_code=PROP-... link from email
+    // Initialize clean default state & handle ?edit_token=... / legacy ?edit_code=PROP-... link
     updateOwnerSummary();
     syncDrawerInputsFromState();
     applyFiltersAndRender();
 
     (function checkUrlEditCode() {
       const params = new URLSearchParams(window.location.search);
-      const code = params.get('edit_code');
+      const token = params.get('edit_token');
+      const legacyCode = params.get('edit_code');
+      const code = token || legacyCode;
       if (code) {
         switchWorkspace('owner');
         document.getElementById('ownerLookupCodeInput').value = code;
