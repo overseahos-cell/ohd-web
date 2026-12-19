@@ -1868,6 +1868,24 @@
       ENABLE_DEMO_RESET: false
     });
 
+    const OHD_AUTH = Object.freeze({
+      async getSession() {
+        return { data: { session: null }, error: null };
+      },
+      async signIn() {
+        return {
+          data: { user: null, session: null },
+          error: new Error('Supabase Auth chưa được cấu hình; hãy dùng luồng đăng nhập demo hiện tại.')
+        };
+      },
+      async signOut() {
+        return { error: new Error('Supabase Auth chưa được cấu hình; hãy dùng luồng đăng xuất demo hiện tại.') };
+      },
+      async isAdmin() {
+        return false;
+      }
+    });
+
     const SUBMISSION_GUARDS = {
       ownerProposal: false,
       inquiry: false,
