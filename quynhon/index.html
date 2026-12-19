@@ -87,7 +87,7 @@
         <span class="w-2.5 h-2.5 rounded-full bg-brand-600 shrink-0"></span>
         <div>
           <div class="text-xs sm:text-sm font-bold text-stone-900">OHD Quy Nhon · Mid &amp; Long-Term Stays (1–12+ Months)</div>
-          <div id="syncArchitectureNotice" class="text-[11px] text-stone-500">22-Field Curated Advisory · Zone-Only Map · Direct Google Sheets CRM</div>
+          <div id="syncArchitectureNotice" class="text-[11px] text-stone-500">22-Field Curated Advisory · Zone-Only Map · Supabase Source of Truth</div>
         </div>
       </div>
 
@@ -461,15 +461,15 @@
                   class="w-full accent-brand-700 cursor-pointer"
                 />
                 <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
-                  <input type="checkbox" class="rounded border-stone-300 text-brand-700" data-filter-group="budgets" value="under_350" onchange="syncFromDrawer()" />
+                  <input type="checkbox" class="rounded border-stone-300 text-brand-700" data-filter-group="budgets" value="under_350" onchange="markBudgetManualSelection(); syncFromDrawer()" />
                   <span>Under 8M VND (~ under $350/mo)</span>
                 </label>
                 <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
-                  <input type="checkbox" class="rounded border-stone-300 text-brand-700" data-filter-group="budgets" value="350_650" onchange="syncFromDrawer()" />
+                  <input type="checkbox" class="rounded border-stone-300 text-brand-700" data-filter-group="budgets" value="350_650" onchange="markBudgetManualSelection(); syncFromDrawer()" />
                   <span>8 – 15M VND (~ $350 – $650/mo)</span>
                 </label>
                 <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
-                  <input type="checkbox" class="rounded border-stone-300 text-brand-700" data-filter-group="budgets" value="over_650" onchange="syncFromDrawer()" />
+                  <input type="checkbox" class="rounded border-stone-300 text-brand-700" data-filter-group="budgets" value="over_650" onchange="markBudgetManualSelection(); syncFromDrawer()" />
                   <span>Over 15M VND (~ over $650/mo)</span>
                 </label>
               </div>
@@ -1564,8 +1564,8 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold mb-1">Workspace 3 · Local Brokerage CRM &amp; Curation</span>
-            <h1 class="text-xl sm:text-2xl font-bold text-stone-900">Admin Console — Google Sheets CRM, Multi-Admin &amp; Guided Inventory</h1>
-            <p class="text-xs sm:text-sm text-stone-600 mt-1">Connect your <strong>Google Sheets CRM Webhook (n8n / Apps Script)</strong>, manage co-admin accounts, verify morning tour specs, and manage availability.</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-stone-900">Admin Console — Supabase, Multi-Admin &amp; Guided Inventory</h1>
+            <p class="text-xs sm:text-sm text-stone-600 mt-1">Quản lý dữ liệu qua repository/OHD_REPO, xác minh tin/morning tour và điều khiển availability.</p>
           </div>
           <button type="button" onclick="switchWorkspace('tenant')" class="px-3.5 py-2 rounded-xl bg-sand-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold cursor-pointer shrink-0">
             Back to Search
@@ -1713,40 +1713,14 @@
               <label class="sr-only" for="adminInquirySearchInput">Tìm yêu cầu khách</label>
               <input type="search" id="adminInquirySearchInput" placeholder="Tìm tên khách, kênh liên hệ hoặc mã căn..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
             </div>
-          </section>
 
-          <!-- Direct Google Sheets CRM / n8n Webhook & Advisor Email Config -->
-          <div data-admin-tab-panel="inquiries" class="hidden bg-brand-50/60 rounded-2xl border border-brand-200 p-4 space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold uppercase tracking-wider text-brand-900">Google Sheets CRM / n8n Webhook &amp; Advisor Email</div>
-              <span id="crmSyncStatusBadge" class="text-[11px] font-semibold text-brand-800">Local cache active (paste Webhook URL to sync directly to Google Sheets CRM)</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label for="crmWebhookUrlInput" class="block font-semibold text-stone-700 mb-1">Google Sheets CRM / n8n Webhook URL (POST)</label>
-                <input
-                  type="url"
-                  id="crmWebhookUrlInput"
-                  onchange="saveN8nConfig()"
-                  placeholder="https://n8n.../webhook/ohd-crm-sync"
-                  class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-stone-900"
-                />
-              </div>
-              <div>
-                <label for="advisorEmailInput" class="block font-semibold text-stone-700 mb-1">Primary Advisor Email (Khôi phục mật khẩu &amp; Mail)</label>
-                <input
-                  type="email"
-                  id="advisorEmailInput"
-                  onchange="saveN8nConfig()"
-                  value="ohd.quynhon@gmail.com"
-                  class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-stone-900"
-                />
-              </div>
-            </div>
+          <div class="bg-brand-50/60 rounded-2xl border border-brand-200 p-4 space-y-2 text-xs">
+            <div class="font-bold uppercase tracking-wider text-brand-900">Nguồn dữ liệu OHD</div>
+            <div class="text-stone-700">Supabase là nguồn dữ liệu duy nhất. Google Sheets, nếu dùng, chỉ nhận báo cáo/export một chiều.</div>
           </div>
 
           <!-- Multi-Admin Account Management -->
-          <div data-admin-tab-panel="inquiries" class="hidden bg-sand-50 rounded-2xl border border-stone-200 p-4 space-y-3 text-xs">
+          <div class="bg-sand-50 rounded-2xl border border-stone-200 p-4 space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="font-bold uppercase tracking-wider text-stone-800">Quản Lý Tài Khoản Admin &amp; Cộng Sự Quản Trị (Multi-Admin)</h2>
               <span class="text-[11px] text-stone-500">Thêm cộng sự để cùng duyệt tin, cập nhật tình trạng phòng và phản hồi khách</span>
@@ -1765,6 +1739,15 @@
             <div id="adminAccountsFeedback" class="hidden text-emerald-800 font-semibold"></div>
             <div id="adminAccountsList" class="space-y-2"></div>
           </div>
+          <div class="bg-sand-50 rounded-2xl border border-stone-200 p-4 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-800">3. Tenant Custom Search &amp; Morning Tour CRM Leads</h2>
+            <div id="adminInquiriesList" class="space-y-2 text-xs text-stone-700"></div>
+          </div>
+          <div class="bg-sand-50 rounded-2xl border border-stone-200 p-4 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-800">4. Reply to Field Q&amp;A Board Notes</h2>
+            <div id="adminFieldBoardList" class="space-y-2 text-xs"></div>
+          </div>
+          </section>
 
          <!-- 1. Pending Owner Submissions -->
           <div data-admin-tab-panel="proposals" class="hidden bg-sand-50 rounded-2xl border border-amber-300 p-4 space-y-2.5">
@@ -1779,17 +1762,6 @@
             <div id="adminUnitRows" class="space-y-2.5"></div>
           </div>
 
-          <!-- 3. Tenant CRM Leads (with Saved 22-Field Criteria) -->
-          <div data-admin-tab-panel="inquiries" class="hidden bg-sand-50 rounded-2xl border border-stone-200 p-4 space-y-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-800">3. Tenant Custom Search &amp; Morning Tour CRM Leads</h2>
-            <div id="adminInquiriesList" class="space-y-2 text-xs text-stone-700"></div>
-          </div>
-
-          <!-- 4. Field Q&A Notes Moderation -->
-          <div data-admin-tab-panel="inquiries" class="hidden bg-sand-50 rounded-2xl border border-stone-200 p-4 space-y-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-stone-800">4. Reply to Field Q&amp;A Board Notes</h2>
-            <div id="adminFieldBoardList" class="space-y-2 text-xs"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -1896,15 +1868,22 @@
       SUPABASE_URL: '',
       SUPABASE_ANON_KEY: '',
       API_BASE_URL: '',
-      USE_REMOTE_BACKEND: false
+      USE_REMOTE_BACKEND: false,
+      ENABLE_DEMO_RESET: false
     });
 
     const SUBMISSION_GUARDS = {
       ownerProposal: false,
       inquiry: false,
       adminApproval: false,
-      adminProposalEdit: false
+      adminProposalEdit: false,
+      unitSave: false,
+      unitPhoto: false,
+      unitReview: false,
+      qa: false,
+      resetDemo: false
     };
+    let budgetManualOverride = false;
 
     const FX_STORAGE_KEY = 'ohd_quynhon_fx_vnd_per_usd_v20';
     const LISTINGS_STORAGE_KEY = 'ohd_quynhon_listings_v20';
@@ -2785,19 +2764,17 @@
           }
         }
         return {
-          crmWebhookUrl: parsed.crmWebhookUrl || '',
           advisorEmail: parsed.advisorEmail || 'ohd.quynhon@gmail.com'
         };
       } catch (e) {
-        return { crmWebhookUrl: '', advisorEmail: 'ohd.quynhon@gmail.com' };
+        return { advisorEmail: 'ohd.quynhon@gmail.com' };
       }
     }
 
     function saveN8nConfig() {
-      const crmWebhookUrl = document.getElementById('crmWebhookUrlInput')?.value.trim() || '';
       const advisorEmail = document.getElementById('advisorEmailInput')?.value.trim() || 'ohd.quynhon@gmail.com';
       try {
-        localStorage.setItem(N8N_CONFIG_KEY, JSON.stringify({ crmWebhookUrl, advisorEmail }));
+        localStorage.setItem(N8N_CONFIG_KEY, JSON.stringify({ advisorEmail }));
       } catch (e) {}
 
       const accounts = loadAdminAccounts();
@@ -2814,25 +2791,6 @@
       renderAdminAccountsList();
     }
 
-    async function pushRecordToGoogleSheetsCrm(eventType, payload) {
-      const cfg = loadN8nConfig();
-      if (!cfg.crmWebhookUrl) return { synced: false, reason: 'no_webhook' };
-      try {
-        const resp = await fetch(cfg.crmWebhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            source: 'OHD_Quy_Nhon_Web',
-            eventType,
-            timestamp: new Date().toISOString(),
-            payload
-          })
-        });
-        return { synced: resp.ok, status: resp.status };
-      } catch (err) {
-        return { synced: false, reason: err.message };
-      }
-    }
 
     function switchWorkspace(target) {
       document.getElementById('workspaceTenant').classList.toggle('hidden', target !== 'tenant');
@@ -2984,94 +2942,103 @@
       }
     }
 
-    async function saveProposal(proposal) {
-      if (!CONFIG.USE_REMOTE_BACKEND) {
-        const list = loadProposals();
-        const index = list.findIndex(item => item.proposalId === proposal.proposalId);
-        if (index >= 0) list[index] = proposal;
-        else list.unshift(proposal);
-        const saved = saveProposals(list);
-        return {
-          synced: saved !== false,
-          storage: 'local',
-          error: saved === false ? 'Không thể lưu proposal xuống thiết bị.' : ''
-        };
-      }
-
-      try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/api/proposals`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(proposal)
+    const OHD_REPO = Object.freeze({
+      remoteStub() {
+        return Promise.resolve({
+          ok: false,
+          data: null,
+          error: 'Supabase remote backend chưa được cấu hình cho thao tác này.'
         });
-        if (!response.ok) throw new Error(`Proposal remote save failed (${response.status})`);
-        const saved = await response.json().catch(() => ({}));
-        return { synced: true, storage: 'remote', data: saved, error: '' };
-      } catch (error) {
+      },
+      async saveProposal(proposal) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
         const list = loadProposals();
         const index = list.findIndex(item => item.proposalId === proposal.proposalId);
         if (index >= 0) list[index] = proposal;
         else list.unshift(proposal);
-        saveProposals(list);
-        return {
-          synced: false,
-          storage: 'local',
-          error: error instanceof Error ? error.message : 'Lưu proposal trên server thất bại.'
-        };
+        return saveProposals(list) === false
+          ? { ok: false, data: null, error: 'Không thể lưu proposal xuống thiết bị.' }
+          : { ok: true, data: proposal, error: '' };
+      },
+      async saveInquiry(inquiry) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const list = loadInquiries();
+        list.unshift(inquiry);
+        return saveInquiries(list) === false
+          ? { ok: false, data: null, error: 'Không thể lưu inquiry xuống thiết bị.' }
+          : { ok: true, data: inquiry, error: '' };
+      },
+      async approveProposal(proposalId) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const list = loadProposals();
+        const index = list.findIndex(item => item.proposalId === proposalId);
+        if (index < 0) return { ok: false, data: null, error: 'Không tìm thấy proposal.' };
+        list[index].status = 'approved';
+        list[index].approvalStatus = 'approved';
+        list[index].approvedAt = new Date().toISOString();
+        return saveProposals(list) === false
+          ? { ok: false, data: null, error: 'Không thể lưu trạng thái duyệt proposal.' }
+          : { ok: true, data: list[index], error: '' };
+      },
+      async saveUnit(unit) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const index = RESIDENCES.findIndex(item => item.id === unit.id);
+        if (index >= 0) RESIDENCES[index] = { ...RESIDENCES[index], ...unit };
+        else RESIDENCES.unshift({ ...unit });
+        return saveResidences() === false
+          ? { ok: false, data: null, error: 'Không thể lưu căn hộ xuống thiết bị.' }
+          : { ok: true, data: unit, error: '' };
+      },
+      async updateUnitPhotos(unitId, photoPatch) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const unit = RESIDENCES.find(item => item.id === unitId);
+        if (!unit) return { ok: false, data: null, error: 'Không tìm thấy căn hộ.' };
+        Object.assign(unit, photoPatch);
+        return saveResidences() === false
+          ? { ok: false, data: null, error: 'Không thể lưu cấu hình ảnh.' }
+          : { ok: true, data: unit, error: '' };
+      },
+      async setUnitReviewStatus(unitId, status) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const unit = RESIDENCES.find(item => item.id === unitId);
+        if (!unit) return { ok: false, data: null, error: 'Không tìm thấy căn hộ.' };
+        unit.photoStatus = status;
+        return saveResidences() === false
+          ? { ok: false, data: null, error: 'Không thể lưu trạng thái kiểm duyệt ảnh.' }
+          : { ok: true, data: unit, error: '' };
+      },
+      async deleteProposal(proposalId) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const list = loadProposals();
+        const next = list.filter(item => item.proposalId !== proposalId);
+        if (next.length === list.length) return { ok: false, data: null, error: 'Không tìm thấy proposal.' };
+        return saveProposals(next) === false
+          ? { ok: false, data: null, error: 'Không thể xóa proposal.' }
+          : { ok: true, data: proposalId, error: '' };
+      },
+      async mutateQA(action, payload) {
+        if (CONFIG.USE_REMOTE_BACKEND) return this.remoteStub();
+        const board = loadFieldBoard();
+        let next = board;
+        if (action === 'submit') next = [payload, ...board];
+        if (action === 'reply') next = board.map(item => item.id === payload.id ? { ...item, reply: payload.reply } : item);
+        if (action === 'delete') next = board.filter(item => item.id !== payload.id);
+        return saveFieldBoard(next) === false
+          ? { ok: false, data: null, error: 'Không thể lưu bảng Q&A.' }
+          : { ok: true, data: next, error: '' };
       }
+    });
+
+    async function saveProposal(proposal) {
+      const result = await OHD_REPO.saveProposal(proposal);
+      if (CONFIG.USE_REMOTE_BACKEND) return { ...result, synced: result.ok };
+      return { ...result, synced: result.ok, storage: 'local' };
     }
 
     async function saveInquiry(inquiry) {
-      if (!CONFIG.USE_REMOTE_BACKEND) {
-        const list = loadInquiries();
-        list.unshift(inquiry);
-        const saved = saveInquiries(list);
-        return {
-          synced: saved !== false,
-          storage: 'local',
-          error: saved === false ? 'Không thể lưu inquiry xuống thiết bị.' : ''
-        };
-      }
-
-      try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/api/inquiries`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(inquiry)
-        });
-        if (!response.ok) throw new Error(`Inquiry remote save failed (${response.status})`);
-        const saved = await response.json().catch(() => ({}));
-        return { synced: true, storage: 'remote', data: saved, error: '' };
-      } catch (error) {
-        const list = loadInquiries();
-        list.unshift(inquiry);
-        saveInquiries(list);
-        return {
-          synced: false,
-          storage: 'local',
-          error: error instanceof Error ? error.message : 'Lưu inquiry trên server thất bại.'
-        };
-      }
-    }
-
-    async function approveProposal(proposalId, approveLocally) {
-      if (!CONFIG.USE_REMOTE_BACKEND) {
-        await Promise.resolve(approveLocally());
-        return { synced: true, storage: 'local', error: '' };
-      }
-
-      try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/api/admin/approve`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ proposalId })
-        });
-        if (!response.ok) throw new Error(`Proposal approval failed (${response.status})`);
-        const saved = await response.json().catch(() => ({}));
-        return { synced: true, storage: 'remote', data: saved, error: '' };
-      } catch (error) {
-        return { synced: false, storage: 'local', error: error instanceof Error ? error.message : 'Duyệt proposal trên server thất bại.' };
-      }
+      const result = await OHD_REPO.saveInquiry(inquiry);
+      if (CONFIG.USE_REMOTE_BACKEND) return { ...result, synced: result.ok };
+      return { ...result, synced: result.ok, storage: 'local' };
     }
 
     function loadFieldBoard() {
@@ -3179,6 +3146,11 @@
       const sliderVal = Number(document.getElementById('maxBudgetSlider')?.value) || 1600;
       const budgetCheckboxes = document.querySelectorAll('#detailedFilterDrawer input[type="checkbox"][data-filter-group="budgets"]');
 
+      if (budgetManualOverride) {
+        syncFromDrawer();
+        return;
+      }
+
       budgetCheckboxes.forEach(cb => {
         if (sliderVal >= 1600) {
           cb.checked = false;
@@ -3192,6 +3164,10 @@
       });
 
       syncFromDrawer();
+    }
+
+    function markBudgetManualSelection() {
+      budgetManualOverride = true;
     }
 
     function syncBedroomButtonsUi() {
@@ -3318,6 +3294,7 @@
     }
 
     function resetAllFilters() {
+      budgetManualOverride = false;
       currentPage = 1;
       filterState.keyword = '';
       ['zones', 'types', 'budgets', 'utilities', 'workspace', 'kitchen', 'laundry', 'balcony', 'living', 'building', 'coworking', 'ohd_network', 'rules'].forEach(g => {
@@ -4064,11 +4041,6 @@
 
       const proposalSave = await saveProposal(proposal);
 
-      const crmRes = await pushRecordToGoogleSheetsCrm(
-        existingId ? 'owner_property_updated_by_code' : 'owner_property_submission_22_fields',
-        proposal
-      );
-
       lastSubmittedProposalCode = proposalId;
       document.getElementById('generatedProposalCodeText').textContent = proposalId;
       document.getElementById('ownerDirectEditLink').textContent = editUrl;
@@ -4086,7 +4058,7 @@
         : (proposalSave.synced
           ? 'Đã lưu trong thiết bị.'
           : 'Không thể lưu trên thiết bị.');
-      fb.textContent = `${existingId ? 'Đã cập nhật' : 'Đã tiếp nhận'} hồ sơ đủ 22 trường (${proposal.proposalId}) — "${proposal.title}" ($${proposal.priceUsd}/tháng). ${remoteStorageMessage} ${crmRes.synced ? 'Đã đồng bộ thẳng lên Google Sheets CRM.' : ''}`;
+      fb.textContent = `${existingId ? 'Đã cập nhật' : 'Đã tiếp nhận'} hồ sơ đủ 22 trường (${proposal.proposalId}) — "${proposal.title}" ($${proposal.priceUsd}/tháng). ${remoteStorageMessage}`;
       fb.classList.remove('hidden');
 
       document.getElementById('editingProposalId').value = '';
@@ -4159,9 +4131,11 @@
         createdAt: new Date().toLocaleString()
       };
       const board = loadFieldBoard();
-      board.unshift(note);
-      saveFieldBoard(board);
-      await pushRecordToGoogleSheetsCrm('field_qa_board_note', note);
+      const result = await OHD_REPO.mutateQA('submit', note);
+      if (!result.ok) {
+        notifyAdminMessage(result.error, true);
+        return;
+      }
 
       document.getElementById('boardQuestionText').value = '';
       renderFieldNotesBoard();
@@ -4224,15 +4198,8 @@
       if (gmailWebEl) gmailWebEl.href = gmailWebUrl;
       window.__lastDirectMailPayload = { to: cfg.advisorEmail, subject: fullSubject, body: fullBody };
 
-      const crmRes = await pushRecordToGoogleSheetsCrm('owner_direct_email', {
-        sender,
-        subject,
-        body,
-        to: cfg.advisorEmail
-      });
-
       if (feedbackEl && statusEl) {
-        statusEl.textContent = `${crmRes.synced ? '✓ Đã lưu CRM.' : '✓ Đã lưu log nội bộ.'} ${openedMailClient ? 'Đã yêu cầu mở ứng dụng mail mặc định (nếu máy chưa cài app mail hoặc bị chặn popup trong khung xem trước, hãy bấm "Mở Gmail Web" hoặc "Copy Nội Dung Mail" bên dưới).' : 'Hãy bấm nút bên dưới để mở hòm mail.'}`;
+        statusEl.textContent = `${openedMailClient ? 'Đã yêu cầu mở ứng dụng mail mặc định (nếu máy chưa cài app mail hoặc bị chặn popup trong khung xem trước, hãy bấm "Mở Gmail Web" hoặc "Copy Nội Dung Mail" bên dưới).' : 'Hãy bấm nút bên dưới để mở hòm mail.'}`;
         feedbackEl.classList.remove('hidden');
       }
     }
@@ -4272,12 +4239,6 @@
 
       const code = String(Math.floor(100000 + Math.random() * 900000));
       pendingResetState = { username: target.username, email: target.email, code, expiresAt: Date.now() + 10 * 60 * 1000 };
-
-      await pushRecordToGoogleSheetsCrm('admin_password_reset_otp', {
-        username: target.username,
-        email: target.email,
-        resetCode: code
-      });
 
       document.getElementById('adminResetCodeStep').classList.remove('hidden');
       fb.textContent = `Đã tạo mã xác minh 6 số gửi tới ${target.email} (Mã demo hiển thị trực tiếp: ${code}). Nhập mã và mật khẩu mới bên trên để hoàn tất.`;
@@ -4395,9 +4356,6 @@
         initializeAdminFilterListeners();
         bindDelegatedActionHandlers(consolePanel);
         document.getElementById('adminFxRateInput').value = fxRateVnd;
-        const cfg = loadN8nConfig();
-        document.getElementById('crmWebhookUrlInput').value = cfg.crmWebhookUrl;
-        document.getElementById('advisorEmailInput').value = cfg.advisorEmail;
         updateAdminBanner();
         renderAdminAccountsList();
         renderAdminPendingProposals();
@@ -4456,8 +4414,8 @@
       SUBMISSION_GUARDS.adminApproval = true;
       try {
       if (CONFIG.USE_REMOTE_BACKEND) {
-        const approval = await approveProposal(proposalId, () => {});
-        if (!approval.synced) {
+        const approval = await OHD_REPO.approveProposal(proposalId);
+        if (!approval.ok) {
           notifyAdminMessage(`Không thể duyệt trên server: ${approval.error}`, true);
           return;
         }
@@ -4475,9 +4433,10 @@
       p.status = 'approved';
       p.approvalStatus = 'approved';
       p.approvedAt = new Date().toISOString();
-      if (saveProposals(proposals) === false) {
+      const approvalSave = await OHD_REPO.saveProposal(p);
+      if (!approvalSave.ok) {
         Object.assign(p, prevProposalSnapshot);
-        notifyAdminMessage('Không thể lưu trạng thái đề xuất xuống bộ nhớ. Chưa xuất bản căn hộ.', true);
+        notifyAdminMessage(approvalSave.error, true);
         return;
       }
 
@@ -4611,8 +4570,8 @@
           ? `Lưu ý: Căn đang ở trạng thái <strong>${unitStatus.toUpperCase()}</strong> nên mặc định bị ẩn ngoài danh sách (cần bật "Show Reserved / Rented" để thấy).`
           : 'Căn đã được đưa lên đầu danh sách ở tab <strong>1. Search Residences</strong>.';
         const storageWarning = !savedToLocal
-          ? '<div class="text-amber-900 font-semibold">Cảnh báo: Trình duyệt / khung nhúng Google Sites đang chặn lưu localStorage — dữ liệu sẽ mất nếu tải lại trang khi chưa nối Webhook Google Sheets CRM.</div>'
-          : '<div class="text-stone-600">Lưu ý: Nếu dùng khung nhúng Google Sites trên máy tính bảng, trình duyệt có thể tự xóa bộ nhớ tạm khi tải lại khung — hãy nối Webhook Google Sheets CRM để lưu vĩnh viễn.</div>';
+          ? '<div class="text-amber-900 font-semibold">Cảnh báo: Trình duyệt đang chặn localStorage. Thay đổi có thể không tồn tại sau khi tải lại trang.</div>'
+          : '<div class="text-stone-600">Lưu ý: Đây là dữ liệu prototype local. Khi bật Supabase, mọi mutation được lưu qua repository remote.</div>';
 
         fb.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -5120,9 +5079,13 @@
       }
     }
 
-    function adminSaveUnitRow(unitId) {
+    async function adminSaveUnitRow(unitId) {
+      if (SUBMISSION_GUARDS.unitSave) return;
+      SUBMISSION_GUARDS.unitSave = true;
+      try {
       const u = RESIDENCES.find(item => item.id === unitId);
       if (!u) return;
+      const previousState = { ...u, verification: asSafeArray(u.verification).slice() };
       const usd = Number(document.getElementById(`unitUsd_${unitId}`)?.value);
       const status = document.getElementById(`unitStatus_${unitId}`)?.value || 'available';
       const verif = document.getElementById(`unitVerif_${unitId}`)?.value || 'morning_verified';
@@ -5140,12 +5103,17 @@
       }
       if (note) u.morningNote = note;
 
-      if (saveResidences() === false) {
-        notifyAdminMessage('Không thể lưu thay đổi căn hộ xuống bộ nhớ.', true);
+      const result = await OHD_REPO.saveUnit(u);
+      if (!result.ok) {
+        Object.assign(u, previousState);
+        notifyAdminMessage(result.error, true);
         return;
       }
       renderAdminUnitRows();
       applyFiltersAndRender();
+      } finally {
+        SUBMISSION_GUARDS.unitSave = false;
+      }
     }
 
     function renderAdminUnitRows() {
@@ -5350,7 +5318,10 @@
       document.getElementById('adminUnitEditModal')?.classList.add('hidden');
     }
 
-    function adminSaveUnitDetails(unitId) {
+    async function adminSaveUnitDetails(unitId) {
+      if (SUBMISSION_GUARDS.unitSave) return;
+      SUBMISSION_GUARDS.unitSave = true;
+      try {
       const unit = RESIDENCES.find(item => item.id === unitId);
       if (!unit) return;
 
@@ -5393,9 +5364,10 @@
         ? 'Morning Tour Verified (08:00–12:00)'
         : 'Owner Confirmed · Pending Morning Tour';
 
-      if (saveResidences() === false) {
+      const result = await OHD_REPO.saveUnit(unit);
+      if (!result.ok) {
         Object.assign(unit, previousState);
-        notifyAdminMessage('Không thể lưu thay đổi căn hộ xuống bộ nhớ.', true);
+        notifyAdminMessage(result.error, true);
         return;
       }
 
@@ -5403,9 +5375,15 @@
       renderAdminUnitRows();
       applyFiltersAndRender();
       notifyAdminMessage(`Đã lưu đầy đủ thông tin căn ${unitId}.`);
+      } finally {
+        SUBMISSION_GUARDS.unitSave = false;
+      }
     }
 
-    function adminSetUnitPendingReview(unitId) {
+    async function adminSetUnitPendingReview(unitId) {
+      if (SUBMISSION_GUARDS.unitReview) return;
+      SUBMISSION_GUARDS.unitReview = true;
+      try {
       const unit = RESIDENCES.find(item => item.id === unitId);
       if (!unit || !window.confirm(`Tạm ẩn căn ${unitId} khỏi trang khách thuê và đưa ảnh về chờ duyệt?`)) return;
 
@@ -5415,18 +5393,25 @@
       };
       unit.photoStatus = 'pending_review';
       unit.publicReviewPending = true;
-      if (saveResidences() === false) {
+      const result = await OHD_REPO.setUnitReviewStatus(unitId, 'pending_review');
+      if (!result.ok) {
         Object.assign(unit, previousState);
-        notifyAdminMessage('Không thể lưu trạng thái chờ duyệt cho căn hộ.', true);
+        notifyAdminMessage(result.error, true);
         return;
       }
 
       renderAdminUnitRows();
       applyFiltersAndRender();
       notifyAdminMessage(`Đã tạm ẩn căn ${unitId}; chọn Đã duyệt đăng ở cấu hình ảnh để hiển thị lại.`);
+      } finally {
+        SUBMISSION_GUARDS.unitReview = false;
+      }
     }
 
-    function adminRepublishUnit(unitId) {
+    async function adminRepublishUnit(unitId) {
+      if (SUBMISSION_GUARDS.unitReview) return;
+      SUBMISSION_GUARDS.unitReview = true;
+      try {
       const unit = RESIDENCES.find(item => item.id === unitId);
       if (!unit || unit.publicReviewPending !== true || !window.confirm(`Duyệt đăng lại căn ${unitId} sau khi kiểm tra an toàn ảnh?`)) return;
 
@@ -5461,9 +5446,17 @@
       unit.publicReviewPending = false;
       unit.photoCountLimit = 20;
 
-      if (saveResidences() === false) {
+      const result = await OHD_REPO.updateUnitPhotos(unitId, {
+        internalPhotoFolderUrl: unit.internalPhotoFolderUrl,
+        cleanPhotoFolderUrl: unit.cleanPhotoFolderUrl,
+        imageUrl: unit.imageUrl,
+        photoStatus: unit.photoStatus,
+        publicReviewPending: unit.publicReviewPending,
+        photoCountLimit: unit.photoCountLimit
+      });
+      if (!result.ok) {
         Object.assign(unit, previousState);
-        const saveErrMsg = 'Không thể lưu trạng thái đăng lại vào bộ nhớ trình duyệt.';
+        const saveErrMsg = result.error;
         if (errEl) {
           errEl.textContent = saveErrMsg;
           errEl.classList.remove('hidden');
@@ -5475,9 +5468,15 @@
       renderAdminUnitRows();
       applyFiltersAndRender();
       notifyAdminMessage(`Đã duyệt đăng lại căn ${unitId}.`);
+      } finally {
+        SUBMISSION_GUARDS.unitReview = false;
+      }
     }
 
-    function adminSaveUnitPhotoConfig(unitId) {
+    async function adminSaveUnitPhotoConfig(unitId) {
+      if (SUBMISSION_GUARDS.unitPhoto) return;
+      SUBMISSION_GUARDS.unitPhoto = true;
+      try {
       const u = RESIDENCES.find(item => item.id === unitId);
       if (!u) return;
 
@@ -5515,10 +5514,17 @@
       if (u.photoStatus === 'approved_public') u.publicReviewPending = false;
       u.photoCountLimit = 20;
 
-      const saved = saveResidences();
-      if (saved === false) {
+      const result = await OHD_REPO.updateUnitPhotos(unitId, {
+        internalPhotoFolderUrl: u.internalPhotoFolderUrl,
+        cleanPhotoFolderUrl: u.cleanPhotoFolderUrl,
+        imageUrl: u.imageUrl,
+        photoStatus: u.photoStatus,
+        publicReviewPending: u.publicReviewPending,
+        photoCountLimit: u.photoCountLimit
+      });
+      if (!result.ok) {
         Object.assign(u, prevState);
-        const saveErrMsg = 'Không thể lưu cấu hình ảnh vào bộ nhớ trình duyệt. Vui lòng kiểm tra dung lượng hoặc quyền lưu trữ.';
+        const saveErrMsg = result.error;
         if (errEl) {
           errEl.textContent = saveErrMsg;
           errEl.classList.remove('hidden');
@@ -5530,6 +5536,9 @@
       renderAdminUnitRows();
       applyFiltersAndRender();
       notifyAdminMessage(`Đã cập nhật cấu hình ảnh cho ${unitId}`);
+      } finally {
+        SUBMISSION_GUARDS.unitPhoto = false;
+      }
     }
 
     function renderAdminInquiries() {
@@ -5572,30 +5581,43 @@
       }).join('');
     }
 
-    function adminSaveBoardReply(qaId) {
+    async function adminSaveBoardReply(qaId) {
+      if (SUBMISSION_GUARDS.qa) return;
+      SUBMISSION_GUARDS.qa = true;
+      try {
       const board = loadFieldBoard();
       const item = board.find(n => n.id === qaId);
       if (!item) return;
       const val = document.getElementById(`qaReply_${qaId}`)?.value.trim() || '';
-      item.reply = val;
-      if (!saveFieldBoard(board)) {
-        notifyAdminMessage('Không thể lưu phản hồi xuống bộ nhớ trình duyệt.', true);
+      const result = await OHD_REPO.mutateQA('reply', { id: qaId, reply: val });
+      if (!result.ok) {
+        notifyAdminMessage(result.error, true);
         return;
       }
       renderAdminFieldBoard();
       renderFieldNotesBoard();
+      } finally {
+        SUBMISSION_GUARDS.qa = false;
+      }
     }
 
-    function adminDeleteBoardNote(qaId) {
+    async function adminDeleteBoardNote(qaId) {
+      if (SUBMISSION_GUARDS.qa) return;
       const board = loadFieldBoard();
       const nextBoard = board.filter(item => item.id !== qaId);
       if (nextBoard.length === board.length || !window.confirm('Xóa câu hỏi này khỏi bảng tin? Thao tác này sẽ xóa ở cả trang Admin và trang chủ nhà.')) return;
-      if (!saveFieldBoard(nextBoard)) {
-        notifyAdminMessage('Không thể xóa câu hỏi do trình duyệt không lưu được dữ liệu.', true);
+      SUBMISSION_GUARDS.qa = true;
+      try {
+      const result = await OHD_REPO.mutateQA('delete', { id: qaId });
+      if (!result.ok) {
+        notifyAdminMessage(result.error, true);
         return;
       }
       renderAdminFieldBoard();
       renderFieldNotesBoard();
+      } finally {
+        SUBMISSION_GUARDS.qa = false;
+      }
       notifyAdminMessage('Đã xóa câu hỏi khỏi bảng tin.');
     }
 
@@ -5623,6 +5645,14 @@
     }
 
     function resetDemoData() {
+      if (!CONFIG.ENABLE_DEMO_RESET) {
+        notifyAdminMessage('Reset demo đã bị khóa ở production.', true);
+        return;
+      }
+      if (!window.confirm('Khôi phục dữ liệu demo sẽ thay đổi toàn bộ danh sách căn hộ hiện tại. Tiếp tục?')) return;
+      if (SUBMISSION_GUARDS.resetDemo) return;
+      SUBMISSION_GUARDS.resetDemo = true;
+      try {
       const previousResidences = RESIDENCES.map(item => ({ ...item }));
       const nextDefaults = DEFAULT_RESIDENCES.map(u => {
         const cleanUrl = typeof u.cleanPhotoFolderUrl === 'string' ? u.cleanPhotoFolderUrl.trim() : '';
@@ -5647,6 +5677,9 @@
       if (typeof renderAdminUnitRows === 'function') renderAdminUnitRows();
       if (typeof applyFiltersAndRender === 'function') applyFiltersAndRender();
       notifyAdminMessage('Đã khôi phục danh sách căn hộ mặc định (các căn chưa đủ điều kiện ảnh công khai vẫn ở Chờ xử lý).');
+      } finally {
+        SUBMISSION_GUARDS.resetDemo = false;
+      }
     }
 
     /* =======================================================================
@@ -5815,8 +5848,6 @@
 
       const inquirySave = await saveInquiry(entry);
 
-      const crmRes = await pushRecordToGoogleSheetsCrm('tenant_search_or_tour', entry);
-
       const fb = document.getElementById('bookingFeedback');
       const remoteStorageMessage = CONFIG.USE_REMOTE_BACKEND
         ? (inquirySave.synced
@@ -5825,7 +5856,7 @@
         : (inquirySave.synced
           ? 'Saved for your OHD local advisor.'
           : 'Không thể lưu trên thiết bị.');
-      fb.textContent = `Sent! Recorded your contact (${entry.contactChannel}: ${entry.contactValue}) and 22-field search requirements. ${remoteStorageMessage} ${crmRes.synced ? 'Synced directly to Google Sheets CRM.' : ''}`;
+      fb.textContent = `Sent! Recorded your contact (${entry.contactChannel}: ${entry.contactValue}) and 22-field search requirements. ${remoteStorageMessage}`;
       fb.classList.remove('hidden');
 
       document.getElementById('guestName').value = '';
