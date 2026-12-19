@@ -1932,10 +1932,6 @@
     const esc = (val) => escapeHtmlAttr(val);
 
     function notifyAdminMessage(message, isError = false) {
-      if (typeof showToast === 'function') {
-        showToast(message);
-        return;
-      }
       const feedbackEl = document.getElementById('adminApprovalFeedback');
       if (feedbackEl) {
         feedbackEl.textContent = message;
@@ -3369,6 +3365,28 @@
       return parts.join(' · ');
     }
 
+    function buildSavedCriteriaDetails() {
+      const groups = [
+        ['utilities', 'Utilities'],
+        ['workspace', 'Workspace'],
+        ['kitchen', 'Kitchen'],
+        ['laundry', 'Laundry'],
+        ['balcony', 'Balcony'],
+        ['living', 'Living'],
+        ['building', 'Building'],
+        ['coworking', 'Coworking'],
+        ['ohd_network', 'OHD network'],
+        ['rules', 'Rules']
+      ];
+      const details = [];
+      groups.forEach(([group, label]) => {
+        Array.from(filterState[group] || []).forEach(value => {
+          details.push(`${label}: ${String(value).replace(/_/g, ' ')}`);
+        });
+      });
+      return details;
+    }
+
     function matchesFilters(unit) {
       const includeRented = document.getElementById('includeRentedToggle')?.checked || false;
       if (!includeRented && (unit.availabilityStatus || 'available') !== 'available') return false;
@@ -3683,8 +3701,16 @@
       if (!input || !datalist) return;
 
       filterOwnerUnitDatalist('');
-      input.defaultValue = RESIDENCES.length ? `${RESIDENCES[0].id} — ${RESIDENCES[0].title}` : '';
-      input.value = input.defaultValue;
+      if (input.dataset.userTouchedBound !== '1') {
+        input.dataset.userTouchedBound = '1';
+        input.addEventListener('input', () => {
+          input.dataset.userTouched = '1';
+        });
+      }
+      if (input.dataset.userTouched !== '1' && !input.value.trim()) {
+        input.defaultValue = RESIDENCES.length ? `${RESIDENCES[0].id} — ${RESIDENCES[0].title}` : '';
+        input.value = input.defaultValue;
+      }
     }
 
     function filterOwnerUnitDatalist(query) {
@@ -4376,6 +4402,10 @@
 
     function handleAdminLogin(e) {
       e.preventDefault();
+      if (CONFIG.USE_REMOTE_BACKEND) {
+        document.getElementById('adminLoginError').textContent = 'Chế độ remote đang bật. Vui lòng dùng Supabase Auth của Admin thay vì đăng nhập bằng mật khẩu local.';
+        return;
+      }
       const u = document.getElementById('adminUserInput').value.trim();
       const p = document.getElementById('adminPassInput').value;
       const accounts = loadAdminAccounts();
@@ -4472,12 +4502,18 @@
           u.stayDurationMin = p.stayDuration === '12_plus' ? 12 : (p.stayDuration === '6_plus' ? 6 : (p.stayDuration === '3_plus' ? 3 : 1));
           u.availabilityStatus = unitStatus;
           u.nextAvailableNote = p.nextAvailableNote || u.nextAvailableNote;
-          u.utilities = p.utilities || u.utilities;
+          u.utilities = asSafeArray(p.utilities).length ? p.utilities : u.utilities;
+          u.utilitySummary = asSafeArray(p.utilities).length
+            ? formatSpecList(p.utilities)
+            : u.utilitySummary;
           u.workspace = p.workspace || u.workspace;
           u.downloadMbps = p.downloadMbps || u.downloadMbps;
           u.uploadMbps = p.uploadMbps || u.uploadMbps;
           u.workSpec = `Down ${u.downloadMbps} / Up ${u.uploadMbps} Mbit/s`;
-          u.kitchen = p.kitchen || u.kitchen;
+          u.kitchen = asSafeArray(p.kitchen).length ? p.kitchen : u.kitchen;
+          u.kitchenSpec = asSafeArray(p.kitchen).length
+            ? formatSpecList(p.kitchen)
+            : u.kitchenSpec;
           u.laundry = p.laundry || u.laundry;
           u.balcony = p.balcony || u.balcony;
           u.balconyTopLabel = (u.balcony || []).includes('direct_sea_balcony') ? 'Direct front sea-view balcony' : ((u.balcony || []).includes('city_bay_balcony') ? 'City & bay-view balcony' : 'Airy balcony / loggia');
@@ -4685,7 +4721,7 @@
           <button type="button" data-action="close-proposal-review" class="text-stone-500 hover:text-stone-900 text-2xl leading-none p-1 cursor-pointer">&times;</button>
         </div>
 
-        <form data-action="submit-edited-proposal" data-proposal-id="${esc(p.proposalId)}" data-approve="false" class="p-5 space-y-5 text-xs">
+        <form data-action="submit-edited-proposal" data-proposal-id="${esc(p.proposalId)}" data-approve="false" ${isReadOnly ? 'aria-disabled="true"' : ''} class="p-5 space-y-5 text-xs">
           <input type="hidden" id="admPropR2CoverKey" value="${esc(p.r2CoverKey || '')}" data-r2-cover-key="${esc(p.r2CoverKey || '')}" />
           <!-- Thông tin liên hệ & tiêu đề -->
           <div class="p-3.5 rounded-xl bg-sand-50 border border-stone-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -4998,6 +5034,9 @@
         box.querySelectorAll('[data-action="save-proposal-draft"], [data-action="save-and-approve-proposal"]').forEach(button => {
           button.classList.add('hidden');
         });
+        box.querySelectorAll('form[data-action="submit-edited-proposal"]').forEach(form => {
+          form.setAttribute('aria-disabled', 'true');
+        });
       }
       attachPublicCoverErrorFallback(box);
       bindDelegatedActionHandlers(box);
@@ -5012,6 +5051,12 @@
 
     async function saveAdminEditedProposal(e, proposalId, andApprove) {
       if (e) e.preventDefault();
+      const guardProposals = loadProposals();
+      const guardProposal = guardProposals.find(item => item.proposalId === proposalId);
+      if (!guardProposal || getProposalDisplayState(guardProposal) !== 'pending') {
+        notifyAdminMessage('Tin này không còn ở trạng thái chờ duyệt; không thể chỉnh sửa.', true);
+        return;
+      }
       if (SUBMISSION_GUARDS.adminProposalEdit) return;
       SUBMISSION_GUARDS.adminProposalEdit = true;
       try {
@@ -5591,6 +5636,20 @@
         const unitId = isNonEmptyString(m.unitId) ? m.unitId : 'Yêu cầu tìm căn riêng';
         const duration = isNonEmptyString(m.duration) ? m.duration : '';
         const savedCriteria = isNonEmptyString(m.savedCriteria) ? m.savedCriteria : '';
+        const savedCriteriaDetails = Array.isArray(m.savedCriteriaDetails)
+          ? m.savedCriteriaDetails.filter(item => isNonEmptyString(item)).map(item => String(item))
+          : [];
+        const savedCriteriaSummary = savedCriteria
+          .replace(/(?: · )?\+\d+ amenity\/rule specs selected$/i, '')
+          .trim();
+        const detailsHtml = savedCriteriaDetails.length
+          ? `<details class="mt-1 text-brand-800">
+              <summary class="cursor-pointer font-semibold">Xem ${savedCriteriaDetails.length} tiện ích &amp; quy định khách chọn</summary>
+              <ul class="mt-1 pl-4 list-disc space-y-0.5">
+                ${savedCriteriaDetails.map(item => `<li>${esc(item)}</li>`).join('')}
+              </ul>
+            </details>`
+          : '';
         const message = isNonEmptyString(m.message) ? m.message : '';
         const createdAt = isNonEmptyString(m.createdAt) ? m.createdAt : 'Không rõ thời gian';
         return `
@@ -5601,7 +5660,7 @@
             </div>
             <div class="font-medium text-stone-700">${esc(topic)}${duration ? ` · ${esc(duration)}` : ''}</div>
             <div class="text-[11px] text-stone-500">Lead: ${esc(leadId)} · Mã căn: ${esc(unitId)}</div>
-            ${savedCriteria ? `<div class="text-[11px] font-semibold text-brand-800">22-Field Search Criteria: ${esc(savedCriteria)}</div>` : ''}
+            ${savedCriteriaSummary ? `<div class="text-[11px] font-semibold text-brand-800">22-Field Search Criteria: ${esc(savedCriteriaSummary)}${detailsHtml}</div>` : detailsHtml}
             ${message ? `<p class="text-stone-600">${esc(message)}</p>` : ''}
           </div>
         `;
@@ -5869,6 +5928,7 @@
         contactValue: document.getElementById('guestContactValue').value.trim(),
         duration: document.getElementById('guestDuration').value.trim(),
         savedCriteria: document.getElementById('bookingSavedCriteria').value,
+        savedCriteriaDetails: buildSavedCriteriaDetails(),
         message: document.getElementById('guestMessage').value.trim(),
         createdAt: new Date().toLocaleString()
       };
