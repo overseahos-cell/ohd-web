@@ -3262,6 +3262,7 @@
       distance: 'all',
       types: new Set(),
       bedrooms: 'any',
+      bedroomMode: 'exact',
       bathrooms: 'any',
       minArea: 0,
       maxBudgetUsd: 1600,
@@ -3306,6 +3307,7 @@
 
     function selectBedroomOption(val) {
       filterState.bedrooms = val;
+      filterState.bedroomMode = 'exact';
       currentPage = 1;
       syncBedroomButtonsUi();
       applyFiltersAndRender();
@@ -3342,7 +3344,7 @@
     function syncBedroomButtonsUi() {
       document.querySelectorAll('#bedroomPillsRow button').forEach(btn => {
         const val = btn.getAttribute('data-bed-val');
-        const active = filterState.bedrooms === val;
+        const active = filterState.bedroomMode === 'exact' && filterState.bedrooms === val;
         btn.className = active
           ? 'px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer bg-brand-700 text-white border-brand-700'
           : 'px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer bg-white text-stone-700 border-stone-300';
@@ -3353,7 +3355,7 @@
       switch (pillId) {
         case 'all': return countActiveFilters() === 0;
         case 'under_300m': return filterState.distance === 'under_300m';
-        case '1br_plus': return ['1br', '2br', '3br', '4br_plus'].includes(filterState.bedrooms);
+        case '1br_plus': return filterState.bedroomMode === 'min_1br';
         case 'under_350': return filterState.budgets.has('under_350');
         case 'work_ready': return filterState.workspace.has('desk_1m') && filterState.utilities.has('wifi_included');
         case 'morning_verified': return filterState.verification === 'morning_verified';
@@ -3374,6 +3376,7 @@
           break;
         case '1br_plus':
           filterState.bedrooms = active ? 'any' : '1br';
+          filterState.bedroomMode = active ? 'exact' : 'min_1br';
           break;
         case 'under_350':
           active ? filterState.budgets.delete('under_350') : filterState.budgets.add('under_350');
@@ -3471,6 +3474,7 @@
       });
       filterState.distance = 'all';
       filterState.bedrooms = 'any';
+      filterState.bedroomMode = 'exact';
       filterState.bathrooms = 'any';
       filterState.minArea = 0;
       filterState.maxBudgetUsd = 1600;
@@ -3527,7 +3531,11 @@
       if (filterState.zones.size) parts.push(`Zones: ${Array.from(filterState.zones).map(z => ZONE_LABELS[z] || z).join(', ')}`);
       if (filterState.distance !== 'all') parts.push(`Distance: ${DISTANCE_LABELS[filterState.distance]}`);
       if (filterState.types.size) parts.push(`Type: ${Array.from(filterState.types).map(t => TYPE_LABELS[t] || t).join(', ')}`);
-      if (filterState.bedrooms !== 'any') parts.push(`Bedrooms: ${BEDROOM_LABELS[filterState.bedrooms]}`);
+      if (filterState.bedroomMode === 'min_1br') {
+        parts.push('Bedrooms: 1+ Bedrooms');
+      } else if (filterState.bedrooms !== 'any') {
+        parts.push(`Bedrooms: ${BEDROOM_LABELS[filterState.bedrooms]}`);
+      }
       if (filterState.bathrooms !== 'any') parts.push(`Bathrooms: ${filterState.bathrooms}`);
       if (filterState.minArea > 0) parts.push(`Min Area: ${filterState.minArea} m²`);
       if (filterState.maxBudgetUsd < 1600) parts.push(`Max Budget: $${filterState.maxBudgetUsd}/mo`);
@@ -3577,12 +3585,10 @@
       if (filterState.distance !== 'all' && unit.distanceBucket !== filterState.distance) return false;
       if (filterState.types.size > 0 && !filterState.types.has(unit.type)) return false;
 
-      if (filterState.bedrooms !== 'any') {
-        if (filterState.bedrooms === '1br' && isQuickPillActive('1br_plus') && !document.querySelector('#bedroomPillsRow button[data-bed-val="1br"]').classList.contains('bg-brand-700')) {
-          if (!['1br', '2br', '3br', '4br_plus'].includes(unit.bedrooms)) return false;
-        } else if (unit.bedrooms !== filterState.bedrooms) {
-          return false;
-        }
+      if (filterState.bedroomMode === 'min_1br') {
+        if (!['1br', '2br', '3br', '4br_plus'].includes(unit.bedrooms)) return false;
+      } else if (filterState.bedrooms !== 'any' && unit.bedrooms !== filterState.bedrooms) {
+        return false;
       }
 
       if (filterState.bathrooms === '2_plus' && unit.bathrooms !== '2_plus') return false;
@@ -4177,6 +4183,10 @@
       SUBMISSION_GUARDS.ownerProposal = true;
       const submitButton = document.getElementById('btnSubmitOwnerProposal');
       if (submitButton) submitButton.disabled = true;
+      const successBox = document.getElementById('ownerSubmissionSuccessBox');
+      const fb = document.getElementById('ownerSubmitFeedback');
+      successBox.classList.add('hidden');
+      fb.classList.add('hidden');
       try {
       const actionType = document.getElementById('ownerActionType').value;
       const targetUnitId = actionType === 'update_unit' ? getOwnerTargetUnitId() : '';
@@ -4247,17 +4257,22 @@
       };
 
       const proposalSave = await saveProposal(proposal);
+      if (!proposalSave.ok) {
+        fb.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 font-semibold text-rose-800';
+        fb.textContent = `Không thể lưu hồ sơ. Thông tin đã nhập được giữ lại; nếu đang sửa, mã tin và chế độ sửa vẫn được giữ nguyên để bạn thử lại. ${proposalSave.error || 'Vui lòng kiểm tra bộ nhớ trình duyệt rồi thử lại.'}`;
+        fb.classList.remove('hidden');
+        return;
+      }
 
       lastSubmittedProposalCode = proposalId;
       document.getElementById('generatedProposalCodeText').textContent = proposalId;
       document.getElementById('ownerDirectEditLink').textContent = editUrl;
       document.getElementById('ownerDirectEditLink').href = editUrl;
 
-      const successBox = document.getElementById('ownerSubmissionSuccessBox');
       successBox.classList.remove('hidden');
       successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-      const fb = document.getElementById('ownerSubmitFeedback');
+      fb.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold text-emerald-800';
       const remoteStorageMessage = CONFIG.USE_REMOTE_BACKEND
         ? (proposalSave.synced
           ? 'Đã đồng bộ lên server.'
@@ -6128,6 +6143,8 @@
       }
       if (SUBMISSION_GUARDS.inquiry) return;
       SUBMISSION_GUARDS.inquiry = true;
+      const fb = document.getElementById('bookingFeedback');
+      fb.classList.add('hidden');
       try {
       const entry = {
         mode: document.getElementById('bookingMode').value,
@@ -6147,8 +6164,14 @@
       };
 
       const inquirySave = await saveInquiry(entry);
+      if (!inquirySave.ok) {
+        fb.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800';
+        fb.textContent = `Không thể lưu yêu cầu. Thông tin bạn đã nhập vẫn được giữ lại để thử lại. ${inquirySave.error || 'Vui lòng kiểm tra bộ nhớ trình duyệt rồi thử lại.'}`;
+        fb.classList.remove('hidden');
+        return;
+      }
 
-      const fb = document.getElementById('bookingFeedback');
+      fb.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800';
       const remoteStorageMessage = CONFIG.USE_REMOTE_BACKEND
         ? (inquirySave.synced
           ? 'Synced directly to the server.'
