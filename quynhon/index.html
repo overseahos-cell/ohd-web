@@ -75,6 +75,17 @@
       font-size: 14px;
       line-height: 1.45;
     }
+
+    #whyQuyNhonContent {
+      width: 94vw;
+      max-width: 780px;
+      max-height: 92vh;
+    }
+
+    #whyQuyNhonContent .why-quy-nhon-copy {
+      font-size: 14px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body class="bg-sand-50 text-stone-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
@@ -909,6 +920,24 @@
         </button>
       </section>
 
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onclick="openWhyQuyNhonModal()"
+          class="px-5 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-brand-800 border border-brand-200 text-sm font-semibold transition cursor-pointer"
+        >
+          Why Quy Nhon?
+        </button>
+        <a
+          href="https://www.oversea-arch.com/about"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-brand-800 border border-brand-200 text-sm font-semibold transition"
+        >
+          About Oversea Arch ↗
+        </a>
+      </div>
+
     </div>
 
     <!-- ===================================================================== -->
@@ -1025,6 +1054,10 @@
         <!-- A. Standardized Owner Property Intake Form (No Login, Exact 6 Groups & 1–22 Layout Matching Tenant Search) -->
         <form id="ownerSubmissionForm" onsubmit="submitOwnerProposal(event)" oninput="updateOwnerSummary()" onchange="updateOwnerSummary()" class="bg-sand-50/80 rounded-2xl border border-stone-200 p-4 sm:p-6 space-y-5 text-xs">
           <input type="hidden" id="editingProposalId" value="" />
+
+          <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+            Lưu ý: Vui lòng không nhập thông tin cá nhân nhạy cảm (CCCD/CMND, hộ chiếu, số tài khoản ngân hàng, địa chỉ nhà riêng chính xác tuyệt đối) lên biểu mẫu.
+          </p>
 
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -1434,6 +1467,14 @@
 
           <div id="ownerSubmitFeedback" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold text-emerald-800"></div>
 
+          <label for="ownerConsent" class="flex items-start gap-2 text-xs text-stone-700">
+            <input id="ownerConsent" type="checkbox" required class="mt-0.5 shrink-0 accent-brand-700" />
+            <span>
+              Tôi đồng ý để Oversea Hos &amp; Design lưu trữ thông tin liên hệ trên hạ tầng đám mây (bao gồm máy chủ đặt tại nước ngoài như Singapore) để tư vấn và kết nối theo
+              <button type="button" onclick="openPrivacyModal()" class="text-brand-800 underline font-semibold">Chính sách bảo mật</button>.
+            </span>
+          </label>
+
           <div class="flex flex-wrap items-center justify-end gap-2">
             <button type="button" onclick="clearOwnerFormFields()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-700 font-semibold cursor-pointer">
               Xóa Nhập Lại
@@ -1764,7 +1805,10 @@
 
     <footer class="mt-8 pt-5 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
       <div>&copy; Oversea Hos &amp; Design (OHD Quy Nhơn) · Curated Coastal Advisory</div>
-      <div>Morning Tours: 08:00–12:00 · 1–12+ Months · Quy Nhơn, Bình Định</div>
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span>Morning Tours: 08:00–12:00 · 1–12+ Months · Quy Nhơn, Bình Định</span>
+        <button type="button" onclick="openPrivacyModal()" class="text-brand-800 underline font-semibold">Privacy Policy &amp; Data Deletion / Chính sách bảo mật &amp; Xóa dữ liệu</button>
+      </div>
     </footer>
   </div>
 
@@ -1793,6 +1837,10 @@
           <div class="font-bold text-brand-900 mb-0.5">Auto-Saved Filter Requirements:</div>
           <div id="bookingCriteriaChips" class="text-brand-800 break-words"></div>
         </div>
+
+        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+          Note: Please do not submit sensitive personal data (passport/ID numbers, bank account or card details, or exact private home addresses) through this form.
+        </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
           <div>
@@ -1828,11 +1876,107 @@
 
         <div id="bookingFeedback" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"></div>
 
+        <label for="inquiryConsent" class="flex items-start gap-2 text-xs text-stone-700">
+          <input id="inquiryConsent" type="checkbox" required class="mt-0.5 shrink-0 accent-brand-700" />
+          <span>
+            I agree to allow Oversea Hos &amp; Design to store my contact details on cloud infrastructure (including servers located outside Vietnam, such as Singapore) to respond to my inquiry and arrange housing consultations in accordance with the
+            <button type="button" onclick="openPrivacyModal()" class="text-brand-800 underline font-semibold">Privacy Policy</button>.
+          </span>
+        </label>
+
         <div class="pt-3 flex items-center justify-end gap-2 border-t border-stone-100">
           <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold cursor-pointer">Close</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold cursor-pointer">Send to OHD CRM</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div id="whyQuyNhonModal" class="hidden fixed inset-0 z-[60] bg-stone-900/65 overflow-y-auto overscroll-contain p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="whyQuyNhonHeading">
+    <div id="whyQuyNhonContent" class="bg-white rounded-2xl border border-stone-200 w-full mx-auto my-4 sm:my-8 shadow-xl flex flex-col overflow-hidden">
+      <div class="flex items-start justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-6 pb-3 border-b border-stone-100">
+        <h2 id="whyQuyNhonHeading" class="text-base sm:text-lg font-bold text-stone-900">Why Quy Nhon?</h2>
+        <button type="button" onclick="closeWhyQuyNhonModal()" aria-label="Close Why Quy Nhon" class="text-stone-400 hover:text-stone-700 text-xl leading-none cursor-pointer p-1">&times;</button>
+      </div>
+      <div class="why-quy-nhon-copy px-4 sm:px-6 py-4 space-y-4 text-stone-700 overflow-y-auto">
+        <p><strong class="font-bold text-stone-900">Featured in Lonely Planet’s Best in Travel 2026:</strong> Vietnam’s only representative in the Top 25.</p>
+
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">1. Golden Sand, Deep Blue Water, and Honest Value</h3>
+          <p>Most short-term domestic tourists chase white sand in Da Nang or Nha Trang. Quy Nhon’s central beach has golden sand with deep, clear blue water, just without the mass tourism crowds. That keeps long-term rent grounded. Full-furnished 45–60 m² studio and 1-bedroom apartments within 50–300 m of central Quy Nhon beach typically rent for $260–$360/month on long-term leases (up to ~$400 for high-floor oceanfront units). You get far more space, newer buildings, and quieter surroundings per dollar than equivalent budgets in Da Nang or Nha Trang.</p>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">2. Two Worlds, One Home</h3>
+          <p>Live inside a compact core within 3 km of the central beach from Monday to Friday. On weekends, drive 30–60 minutes to reach hidden white-sand beaches and islands (Ky Co, Hon Kho), ancient Cham towers (including a submerged wall at Nhon Hai visible at low tide), or head south to Xuan Dai Bay (Song Cau) and the basalt cliffs of Ganh Da Dia in Phu Yen.</p>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">3. Less Heavy Traffic and Easier Days</h3>
+          <p>It is still Vietnam, so you will still see motorbikes. However, heavy highways (QL1D) and industrial zones sit outside the hills and lagoon. Keeping big trucks and tour buses out of the residential core makes daily rides and morning walks noticeably calmer than in bigger coastal hubs.</p>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">4. Milder Weather, Natural Light, and Solid Wi-Fi</h3>
+          <p>Winters here are warmer and sunnier than Da Nang. With fewer high-rise towers blocking the breeze, apartments get natural light and sea air. It is ideal for architects, designers, remote workers, and retirees. Home internet is reliable (~45 Mbps average, ~$9/month). (Best weather: Dec–Apr, 22–28°C. Peak domestic beach season: Jun–Aug. Rainy season: Sep–Dec.)</p>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">5. Local Roots, Faith, and Peace of Mind</h3>
+          <p>Quy Nhon feels like a real Vietnamese coastal town, not a tourist stage. You will also find both Catholic and Protestant churches right near the city center, offering a quiet anchor of faith, peace, and welcoming community for expats living far from home.</p>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">Let’s Be Honest: Who Is Quy Nhon NOT For?</h3>
+          <ul class="list-disc space-y-1 pl-5">
+            <li><strong class="font-semibold text-stone-900">Nightlife and Western Convenience:</strong> Less English is spoken here, with fewer Western supermarkets and no loud party scene compared to Da Nang or Nha Trang.</li>
+            <li><strong class="font-semibold text-stone-900">Coworking Chains:</strong> You will not find big coworking franchises yet. That is why OHD curates work-ready apartments with proper desks and private Wi-Fi, alongside our co-designing space.</li>
+            <li><strong class="font-semibold text-stone-900">Healthcare and Airport:</strong> International medical facilities are still basic, so we recommend solid travel or health insurance (especially for retirees). Phu Cat Airport is ~29 km away with domestic connections via Hanoi or Ho Chi Minh City.</li>
+            <li><strong class="font-semibold text-stone-900">Visa Runs:</strong> Border runs require a bit more travel, though many long-stayers simply turn them into a rewarding weekend trip to explore a new city along the way.</li>
+          </ul>
+        </section>
+
+        <p>If you want a bustling expat party hub, Da Nang or Nha Trang will suit you better. If you want quiet focus, genuine warmth, honest value by the sea, and a peaceful place to call home, Quy Nhon is waiting.</p>
+        <p class="font-bold text-stone-900">Looking for a quiet, curated 1–12+ month stay within 3 km of central Quy Nhon beach?</p>
+      </div>
+      <div class="px-4 sm:px-6 py-3.5 border-t border-stone-100 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="closeWhyQuyNhonModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold cursor-pointer">Close</button>
+        <button type="button" onclick="sendCustomSearchFromWhyQuyNhon()" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold cursor-pointer">Send Custom Search to CRM →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="privacyModal" class="hidden fixed inset-0 z-[60] bg-stone-900/65 overflow-y-auto overscroll-contain p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="privacyModalHeading">
+    <div class="bg-white rounded-2xl border border-stone-200 max-w-2xl w-full mx-auto my-4 sm:my-8 shadow-xl">
+      <div class="flex items-start justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-6 pb-3 border-b border-stone-100">
+        <h2 id="privacyModalHeading" class="text-base sm:text-lg font-bold text-stone-900">Privacy Policy &amp; Data Deletion / Chính sách bảo mật &amp; Xóa dữ liệu</h2>
+        <button type="button" onclick="closePrivacyModal()" aria-label="Close privacy policy" class="text-stone-400 hover:text-stone-700 text-xl leading-none cursor-pointer p-1">&times;</button>
+      </div>
+      <div class="px-4 sm:px-6 py-4 space-y-5 text-xs sm:text-sm text-stone-700">
+        <section class="space-y-2">
+          <h3 class="font-bold text-stone-900">Data collected &amp; purpose</h3>
+          <p>Only name, phone/WhatsApp/email, and housing needs/unit details to connect tenants and landlords. No passport/ID/bank details requested; we do not sell personal data.</p>
+          <h3 class="font-bold text-stone-900">Data storage</h3>
+          <p>Stored on cloud infrastructure with servers outside Vietnam (e.g., Singapore).</p>
+          <h3 class="font-bold text-stone-900">Data deletion rights</h3>
+          <p>Users may request permanent deletion of their personal data by providing their listing code (edit_code) or registered phone/email. Data will be permanently deleted from the database within 20 days.</p>
+          <h3 class="font-bold text-stone-900">Contact</h3>
+          <p><a href="mailto:ohd.quynhon@gmail.com" class="text-brand-800 underline">ohd.quynhon@gmail.com</a></p>
+        </section>
+        <section class="space-y-2 border-t border-stone-200 pt-4">
+          <h3 class="font-bold text-stone-900">Thông tin thu thập &amp; mục đích</h3>
+          <p>Chỉ thu thập tên, SĐT/email và thông tin căn hộ để kết nối thuê/cho thuê; không yêu cầu CCCD/hộ chiếu/tài khoản ngân hàng và cam kết không mua bán dữ liệu cá nhân.</p>
+          <h3 class="font-bold text-stone-900">Lưu trữ dữ liệu</h3>
+          <p>Dữ liệu được lưu trên hạ tầng đám mây có máy chủ đặt ngoài Việt Nam (ví dụ: Singapore).</p>
+          <h3 class="font-bold text-stone-900">Quyền xóa dữ liệu</h3>
+          <p>Chủ nhà/khách hàng có thể yêu cầu xóa vĩnh viễn dữ liệu kèm mã tin (edit_code) hoặc SĐT/email đã đăng ký; dữ liệu sẽ được xóa thật khỏi cơ sở dữ liệu trong vòng tối đa 20 ngày.</p>
+          <h3 class="font-bold text-stone-900">Liên hệ</h3>
+          <p><a href="mailto:ohd.quynhon@gmail.com" class="text-brand-800 underline">ohd.quynhon@gmail.com</a></p>
+        </section>
+      </div>
+      <div class="px-4 sm:px-6 pb-4 sm:pb-6 flex justify-end">
+        <button type="button" onclick="closePrivacyModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold cursor-pointer">Close / Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -4024,6 +4168,11 @@
 
     async function submitOwnerProposal(e) {
       e.preventDefault();
+      const consent = document.getElementById('ownerConsent');
+      if (!consent.checked) {
+        consent.reportValidity();
+        return;
+      }
       if (SUBMISSION_GUARDS.ownerProposal) return;
       SUBMISSION_GUARDS.ownerProposal = true;
       const submitButton = document.getElementById('btnSubmitOwnerProposal');
@@ -4053,6 +4202,9 @@
         ownerName: document.getElementById('ownerName').value.trim(),
         ownerContact: document.getElementById('ownerContact').value.trim(),
         ownerEmail,
+        consentAccepted: true,
+        consentAt: new Date().toISOString(),
+        consentVersion: '2026-12-v1',
         editUrl,
         edit_code: proposalId,
         rawPhotoFolderUrl: normalizeDriveUrl(document.getElementById('ownerPhotoAlbumUrl')?.value, ''),
@@ -5942,8 +6094,38 @@
       document.getElementById('bookingModal').classList.add('hidden');
     }
 
+    function openPrivacyModal() {
+      const modal = document.getElementById('privacyModal');
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+    }
+
+    function closePrivacyModal() {
+      document.getElementById('privacyModal').classList.add('hidden');
+    }
+
+    function openWhyQuyNhonModal() {
+      const modal = document.getElementById('whyQuyNhonModal');
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+    }
+
+    function closeWhyQuyNhonModal() {
+      document.getElementById('whyQuyNhonModal').classList.add('hidden');
+    }
+
+    function sendCustomSearchFromWhyQuyNhon() {
+      closeWhyQuyNhonModal();
+      openBookingModal('custom', '', '');
+    }
+
     async function submitBookingMessage(e) {
       e.preventDefault();
+      const consent = document.getElementById('inquiryConsent');
+      if (!consent.checked) {
+        consent.reportValidity();
+        return;
+      }
       if (SUBMISSION_GUARDS.inquiry) return;
       SUBMISSION_GUARDS.inquiry = true;
       try {
@@ -5954,6 +6136,9 @@
         guestName: document.getElementById('guestName').value.trim(),
         contactChannel: document.getElementById('guestContactChannel').value,
         contactValue: document.getElementById('guestContactValue').value.trim(),
+        consentAccepted: true,
+        consentAt: new Date().toISOString(),
+        consentVersion: '2026-12-v1',
         duration: document.getElementById('guestDuration').value.trim(),
         savedCriteria: document.getElementById('bookingSavedCriteria').value,
         savedCriteriaDetails: buildSavedCriteriaDetails(),
@@ -5995,12 +6180,20 @@
     document.getElementById('adminUnitEditModal').addEventListener('click', function (e) {
       if (e.target === this) closeAdminUnitEditModal();
     });
+    document.getElementById('privacyModal').addEventListener('click', function (e) {
+      if (e.target === this) closePrivacyModal();
+    });
+    document.getElementById('whyQuyNhonModal').addEventListener('click', function (e) {
+      if (e.target === this) closeWhyQuyNhonModal();
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeBookingModal();
         closeUnitDetailModal();
         closeAdminProposalReviewModal();
         closeAdminUnitEditModal();
+        closePrivacyModal();
+        closeWhyQuyNhonModal();
       }
     });
 
