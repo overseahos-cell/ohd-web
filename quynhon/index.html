@@ -3276,6 +3276,18 @@
       { id: 'morning_verified', label: 'Morning Tour Verified' }
     ];
 
+    function normalizeVi(str = '') {
+      return String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     const filterState = {
       keyword: '',
       zones: new Set(),
@@ -3598,8 +3610,9 @@
       if (filterState.availableNowOnly && (unit.availabilityStatus || 'available') !== 'available') return false;
 
       if (filterState.keyword) {
-        const hay = `${unit.id} ${unit.title} ${unit.zoneLabel} ${unit.bedroomLabel} ${unit.morningNote} ${unit.workSpec}`.toLowerCase();
-        if (!hay.includes(filterState.keyword)) return false;
+        const keyword = normalizeVi(filterState.keyword);
+        const hay = normalizeVi(`${unit.id} ${unit.title} ${unit.zoneLabel} ${unit.bedroomLabel} ${unit.morningNote} ${unit.workSpec}`);
+        if (!keyword || !hay.includes(keyword)) return false;
       }
       if (filterState.zones.size > 0 && !filterState.zones.has(unit.zone)) return false;
       if (filterState.distance !== 'all' && unit.distanceBucket !== filterState.distance) return false;
